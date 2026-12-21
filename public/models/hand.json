@@ -1,0 +1,38 @@
+{
+  "thumb": {
+    "pivot": [
+      -0.2884483254849153,
+      -1.8280126673215253,
+      -0.029747535460917462
+    ],
+    "flickAxis": [
+      0.20769730856437973,
+      -0.32314652076323214,
+      0.9232757736092347
+    ],
+    "flickAngle": 0.6,
+    "note": "axis in thumb-local space (= root space orientation); positive angle lifts the tip"
+  },
+  "coinRest": {
+    "position": [
+      0.0,
+      0.0,
+      0.0
+    ],
+    "quaternion": [
+      -0.25881904510252063,
+      0.0,
+      0.0,
+      0.9659258262890683
+    ],
+    "note": "coin local +Z is the face normal"
+  },
+  "coin": {
+    "radius": 0.5,
+    "thickness": 0.06
+  },
+  "triangles": {
+    "hand": 56000,
+    "thumb": 15999
+  }
+}
