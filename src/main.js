@@ -95,6 +95,11 @@ function fit() {
   layout.detailScale = (2 * r) * layout.wpp;
   layout.detailY = layout.halfH - layout.heroCy * layout.wpp;
   $('detail-spacer').style.height = `${layout.heroCy + r + 44}px`;
+  const halo = $('hero-halo');
+  if (halo) {
+    halo.style.top = `${layout.heroCy}px`;
+    halo.style.width = halo.style.height = `${Math.round(r * 2.5)}px`;
+  }
   // caption sits above the coin resting in the hand
   const v = toScreen(0, layout.restY + 0.62, 0);
   $('caption').style.top = `${v.y}px`;
@@ -303,6 +308,8 @@ async function prepareNext(def) {
 const restPos = new THREE.Vector3(), restQuat = new THREE.Quaternion();
 const tmpQ = new THREE.Quaternion(), tmpQ2 = new THREE.Quaternion();
 
+let sessionTosses = 0;
+
 function toss(power = 1) {
   sound.unlock();
   if (S.mode !== 'rest' || S.detailBlend > 0.05) return;
@@ -310,6 +317,9 @@ function toss(power = 1) {
   S.mode = 'windup';
   S.t = 0;
   S.power = THREE.MathUtils.clamp(power, 0.88, 1.12);
+  sessionTosses++;
+  document.body.classList.remove('pre-toss');
+  document.body.classList.add('in-flight');
   thumbT = 0;
   hideCaption();
   hideHint();
@@ -533,6 +543,12 @@ function step(dt) {
   pivot.position.z += Math.sin(b * Math.PI) * 0.6; // lifts toward you on the way up
   pivot.quaternion.slerpQuaternions(curQuat, heroQuat, b);
   pivot.scale.setScalar(1 + (layout.detailScale - 1) * b);
+
+  // in detail view, rake the key light across the relief and tame bright metals so engraving pops
+  const pale = current && ['steel', 'nickel', 'silver'].includes(current.metal);
+  key.position.set(-2.4 - 1.45 * b, 4.2 - 1.15 * b, 4.0 - 1.85 * b);
+  renderer.toneMappingExposure = 1.05 - (pale ? 0.14 : 0.05) * b;
+  scene.environmentIntensity = 0.95 - (pale ? 0.18 : 0.07) * b;
 }
 
 function flightStep(dt) {
@@ -580,6 +596,7 @@ function land() {
   S.face = f.face; S.edge = f.edge;
   S.mode = 'rest';
   S.t = 0;
+  document.body.classList.remove('in-flight');
   S.wob = 0; S.wobVel = f.edge ? 2.5 : 5.5;
   S.handVel -= 1.9;  // the hand gives with the catch
   sound.catch(current?.metal);
@@ -623,7 +640,7 @@ function showCaption() {
   const d = current;
   $('cap-deva').textContent = d.centuryNumeralDevanagari || '';
   $('cap-label').textContent = centuryLabel(d);
-  $('cap-face').textContent = stats.tosses ? faceWord() : '';
+  $('cap-face').textContent = sessionTosses ? faceWord() : '';
   $('cap-title').textContent = d.title;
   $('cap-sub').textContent = [d.dynasty, d.ruler].filter(Boolean).join(' · ');
   $('caption').classList.toggle('edge', S.edge);
@@ -635,30 +652,41 @@ function updateHint() {
   if (!next?.def) return;
   $('hint-next').textContent = `${centuryLabel(next.def)}`;
 }
-let hintTimer = 0;
-function showHint(force) {
-  clearTimeout(hintTimer);
-  const learned = stats.tosses >= 3;
-  if (learned && !force) return;
+function showHint() {
+  if (!sessionTosses || S.mode !== 'rest') return;
   updateHint();
   $('hint').classList.add('show');
-  if (learned) hintTimer = setTimeout(hideHint, 4200);
 }
 function hideHint() { $('hint').classList.remove('show'); }
+$('hint').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (S.mode === 'rest') toss(1);
+});
 
 let toastTimer = 0;
 function toast(html, ms = 6500) {
   const el = $('toast');
   el.innerHTML = html;
   el.classList.add('show');
+  document.body.classList.add('has-toast');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(hideToast, ms);
 }
-function hideToast() { $('toast').classList.remove('show'); }
+function hideToast() { $('toast').classList.remove('show'); document.body.classList.remove('has-toast'); }
 $('toast').addEventListener('click', hideToast);
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function fmtText(s) {
+  return escapeHtml(s).replace(/₹/g, '<span class="rupee">₹</span>');
+}
+
+function buildUrl(coinId, view) {
+  const u = new URL(location.href);
+  if (coinId) u.searchParams.set('coin', coinId); else u.searchParams.delete('coin');
+  if (view === 'detail') u.searchParams.set('view', 'detail'); else u.searchParams.delete('view');
+  return u.pathname + (u.search ? u.search : '');
 }
 
 function setTint(def) {
@@ -678,6 +706,7 @@ function onLanded() {
   collected.add(current.id);
   store.set('tot-seen', [...collected]);
   updateDock();
+  history.replaceState({ v: 'home', coin: current.id }, '', buildUrl(current.id));
   if (S.edge) {
     toast(`<b>It landed on its edge.</b> A coin does this about once in 6,000 tosses (Murray &amp; Teare, 1993). Few people ever see it.`, 10000);
   } else if (stats.tosses >= 10 && !stats.diaconis) {
@@ -694,28 +723,40 @@ function onLanded() {
 }
 
 // ---------- detail ----------
+const STORY_TITLES = { era: 'The era', significance: 'Why it matters', howToRead: 'How to read it', inUse: 'In circulation' };
+const STRIKE_LABEL = { 'struck-rough': 'Hand-struck', plain: 'Plain edge', milled: 'Milled', 'security-edge': 'Security' };
+
 function openDetail(opts = {}) {
   const d = current;
   S.detailFrom = opts.from || 'home';
-  if (history.state?.v !== 'detail') history.pushState({ v: 'detail' }, '');
+  const detailUrl = buildUrl(d.id, 'detail');
+  if (opts.replace) history.replaceState({ v: 'detail', coin: d.id }, '', detailUrl);
+  else if (history.state?.v !== 'detail') history.pushState({ v: 'detail', coin: d.id }, '', detailUrl);
   const a = ANN[d.id] || {};
   $('d-deva').textContent = d.centuryDevanagari || '';
   $('d-label').textContent = centuryLabel(d);
-  $('d-title').textContent = d.title;
+  $('d-title').innerHTML = fmtText(d.title);
   $('d-ruler').textContent = [d.ruler, d.reign].filter(Boolean).join(', ');
   const g = a.glance || {};
   const rows = [['Who', g.who || d.ruler], ['When', g.when || d.dateOfIssue], ['Why it matters', g.why]].filter(([, v]) => v);
-  $('d-glance').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join('');
+  $('d-glance').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${fmtText(v)}</dd></div>`).join('');
   const dyk = a.didYouKnow || '';
   $('d-dyk').hidden = !dyk;
-  $('d-dyk-text').textContent = dyk;
+  $('d-dyk-text').innerHTML = fmtText(dyk);
+  const p = d.paragraphs || {};
+  const sections = Object.keys(STORY_TITLES)
+    .filter((k) => p[k])
+    .map((k) => `<section><h3>${STORY_TITLES[k]}</h3><p>${fmtText(p[k])}</p></section>`).join('');
+  $('d-story').hidden = !sections;
+  $('d-story').open = false;
+  $('d-story-body').innerHTML = sections;
   const specs = [
-    ['Metal', d.metal],
-    ['Issued', d.dateOfIssue],
+    ['Metal', cap(d.metal ?? '—')],
+    ['Strike', STRIKE_LABEL[d.edge] || 'Hand-struck'],
     ['Diameter', d.diameterMm ? `${d.diameterMm} mm` : '—'],
     ['Weight', d.weightG ? `${d.weightG} g` : '—'],
   ];
-  $('d-specs').innerHTML = specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(cap(v ?? '—'))}</dd></div>`).join('');
+  $('d-specs').innerHTML = specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join('');
   $('d-collected').innerHTML = `<span>Collected ${collected.size} of 21</span><i>${COINS.map((c) => `<b class="${collected.has(c.id) ? 'on' : ''}${c === d ? ' now' : ''}"></b>`).join('')}</i>`;
   $('d-credit').textContent = d.credit || '';
   S.dFace = opts.from === 'gallery' ? 0 : (S.edge ? 0 : S.face);
@@ -753,9 +794,42 @@ function closeDetailUI() {
   S.mode = 'rest';
   // return the coin to the hand showing whichever face the reader left up
   if (!S.edge) S.face = S.dFace;
-  setTimeout(() => { if (S.mode === 'rest') { showCaption(); showHint(true); } }, 650);
+  setTimeout(() => { if (S.mode === 'rest') { showCaption(); showHint(); } }, 650);
 }
-$('detail-close').addEventListener('click', (e) => { e.stopPropagation(); history.back(); });
+$('detail-close').addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (history.state?.v === 'detail' && !S.deepDetail) history.back();
+  else {
+    S.deepDetail = false;
+    history.replaceState({ v: 'home', coin: current?.id }, '', buildUrl(current?.id));
+    closeDetailUI();
+  }
+});
+
+// shareable coin link
+$('share-btn').addEventListener('click', async (e) => {
+  e.stopPropagation();
+  const d = current;
+  if (!d) return;
+  const su = new URL(buildUrl(d.id, 'detail'), location.origin);
+  su.searchParams.delete('q');
+  su.searchParams.delete('edge');
+  const shareUrl = su.href;
+  const title = `${d.title} (${centuryLabel(d)}) — Toss of Time`;
+  const text = `${d.title}, ${centuryLabel(d)}. Toss a coin through 21 centuries of Indian history.`;
+  haptic(5);
+  if (navigator.share) {
+    try { await navigator.share({ title, text, url: shareUrl }); return; } catch (err) {
+      if (err?.name === 'AbortError') return;
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(shareUrl);
+    toast(`<b>Link copied.</b> Share the ${escapeHtml(centuryLabel(d))} coin directly.`, 2800);
+  } catch {
+    toast(`<b>Share link:</b> ${escapeHtml(shareUrl)}`, 4500);
+  }
+});
 
 // face toggle
 function syncFaceToggle() {
@@ -785,17 +859,34 @@ function buildCallouts() {
   const box = $('callout-labels');
   box.innerHTML = '';
   $('callout-svg').innerHTML = '';
+
+  // Assign each callout a PERMANENT left (-1) or right (+1) side once so labels never flicker
+  const sides = new Array(pts.length).fill(0);
+  let nLeft = 0, nRight = 0;
+  const centerIdx = [];
+  pts.forEach((p, i) => {
+    if (p.x < 0.45) { sides[i] = -1; nLeft++; }
+    else if (p.x > 0.55) { sides[i] = 1; nRight++; }
+    else centerIdx.push(i);
+  });
+  // Balance near-center points (e.g. x=0.50) neatly between left and right, top to bottom
+  centerIdx.sort((a, b) => pts[a].y - pts[b].y);
+  for (const i of centerIdx) {
+    if (nLeft < nRight) { sides[i] = -1; nLeft++; }
+    else { sides[i] = 1; nRight++; }
+  }
+
   calloutItems = pts.map((p, i) => {
     const el = document.createElement('div');
     el.className = 'callout';
-    el.innerHTML = `<b>${escapeHtml(p.label)}</b>${p.note ? `<span>${escapeHtml(p.note)}</span>` : ''}`;
+    el.innerHTML = `<b>${fmtText(p.label)}</b>${p.note ? `<span>${fmtText(p.note)}</span>` : ''}`;
     el.style.transitionDelay = `${0.06 * i}s`;
     box.appendChild(el);
     const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
     const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-    dot.setAttribute('r', '2.6');
+    dot.setAttribute('r', '2.8');
     $('callout-svg').append(line, dot);
-    return { p, el, line, dot };
+    return { p, side: sides[i], el, line, dot };
   });
   S.calloutA = 0;
 }
@@ -820,22 +911,22 @@ function updateCallouts(dt) {
     _cv.applyMatrix4(coin.matrixWorld).project(camera);
     return { it, sx: ((_cv.x + 1) / 2) * window.innerWidth, sy: ((1 - _cv.y) / 2) * window.innerHeight };
   });
-  // two columns of labels, either side of the coin, kept apart vertically inside 10px screen margins
-  const margin = 10;
+  // two static columns of labels, kept apart vertically inside 12px screen margins
+  const margin = 12;
   for (const side of [-1, 1]) {
     const lx = side < 0 ? c.x - r - 10 : c.x + r + 10;
     const ex = side < 0 ? lx - 4 : lx + 4;
     const gutter = Math.max(56, side < 0 ? ex - 5 - margin : W - margin - (ex + 5));
-    const col = pts.filter((q) => (side < 0 ? q.sx < c.x : q.sx >= c.x)).sort((a, b) => a.sy - b.sy);
+    const col = pts.filter((q) => q.it.side === side).sort((a, b) => a.it.p.y - b.it.p.y);
     // stack labels by their real height so notes never collide
     let prevBottom = -1e9;
     for (const q of col) q.it.el.style.width = `${gutter}px`;
     for (const q of col) {
       q.h = q.it.el.offsetHeight || 30;
-      q.ly = Math.max(q.sy, prevBottom + 8 + 8);
+      q.ly = Math.max(q.sy, prevBottom + 16);
       prevBottom = q.ly - 8 + q.h;
     }
-    // pull the column back up if it ran too low (but never above the screen top area)
+    // pull the column back up if it ran too low
     const last = col[col.length - 1];
     const over = last ? last.ly - 8 + last.h - (c.y + r + 30) : 0;
     if (over > 0) for (const q of col) q.ly -= over;
@@ -903,18 +994,21 @@ $('detail-scroll').addEventListener('scroll', () => { S.scrollPx = $('detail-scr
 let galleryAt = 0;
 let home = null; // the coin in the hand when the gallery opened
 function buildGallery() {
-  $('gallery-grid').innerHTML = COINS.map((c, i) => `
-    <button class="g-cell" data-id="${c.id}" style="--i:${i}">
+  $('gallery-grid').innerHTML = COINS.map((c, i) => {
+    const got = collected.has(c.id);
+    return `
+    <button class="g-cell${got ? ' got' : ''}" data-id="${c.id}" style="--i:${i}">
       <img src="${BASE}thumbs/${c.id}_obv.webp" alt="" loading="lazy" decoding="async" />
       <span class="g-cent">${escapeHtml(centuryLabel(c))}</span>
       <span class="g-title">${escapeHtml(c.title)}</span>
-      ${collected.has(c.id) ? '<i class="g-got" aria-label="collected"></i>' : ''}
-    </button>`).join('');
+      ${got ? '<i class="g-got" aria-label="collected"></i>' : ''}
+    </button>`;
+  }).join('');
   $('gallery-count').textContent = `${collected.size} of 21 collected`;
 }
 function openGallery() {
   if (S.mode !== 'rest' || S.detailBlend > 0.05) return;
-  history.pushState({ v: 'gallery' }, '');
+  history.pushState({ v: 'gallery' }, '', buildUrl(current?.id));
   home = { def: current, face: S.face, edge: S.edge };
   buildGallery();
   S.mode = 'gallery';
@@ -948,7 +1042,7 @@ async function closeGalleryUI() {
   galleryAt = performance.now();
   renderer.render(scene, camera);
   hideGalleryUI();
-  setTimeout(() => { if (S.mode === 'rest') { showCaption(); } }, 450);
+  setTimeout(() => { if (S.mode === 'rest') { showCaption(); showHint(); } }, 450);
   if (!shuffle && (!next || next.def !== pickNext(current))) prepareNext();
 }
 $('gallery-grid').addEventListener('click', async (e) => {
@@ -970,7 +1064,6 @@ $('gallery-close').addEventListener('click', () => history.back());
 $('gallery-btn').addEventListener('click', (e) => { e.stopPropagation(); openGallery(); });
 
 // ---------- history: the back gesture closes views instead of leaving ----------
-history.replaceState({ v: 'home' }, '');
 window.addEventListener('popstate', (e) => {
   const v = e.state?.v || 'home';
   if (S.mode === 'detail' && v !== 'detail') closeDetailUI();
@@ -1152,14 +1245,21 @@ canvas.addEventListener('pointerup', (e) => {
 });
 canvas.addEventListener('pointercancel', () => { down = null; });
 $('caption').addEventListener('click', (e) => {
-  if (S.mode === 'rest') { e.stopPropagation(); openDetail(); }
+  if (S.mode !== 'rest') return;
+  e.stopPropagation();
+  if (document.body.classList.contains('pre-toss')) toss(1);
+  else openDetail();
 });
 
 // ---------- boot ----------
 async function boot() {
   fit();
   window.addEventListener('resize', fit);
-  const startDef = COINS.find((c) => c.start) || COINS[COINS.length - 1];
+  const rawCoin = params.get('coin');
+  const normCoin = rawCoin ? String(parseInt(rawCoin, 10)).padStart(2, '0') : null;
+  const deepDef = normCoin ? byId(normCoin) : null;
+  const startDef = deepDef || COINS.find((c) => c.start) || COINS[COINS.length - 1];
+  const deepView = params.get('view') === 'detail';
   const [first] = await Promise.all([buildCoin(startDef), loadHand()]);
   attachCoin(first.group, first.ghosts, startDef);
   collected.add(startDef.id);
@@ -1167,11 +1267,21 @@ async function boot() {
   setTint(startDef);
   fit();
   S.mode = 'rest';
+  history.replaceState({ v: deepView ? 'detail' : 'home', coin: startDef.id }, '');
   try { await renderer.compileAsync(scene, camera); } catch { /* ignore */ }
-  requestAnimationFrame(() => $('loader').classList.add('done'));
+  requestAnimationFrame(() => {
+    $('loader').classList.add('done');
+    document.body.classList.add('ready');
+  });
   requestAnimationFrame(frame);
   await prepareNext();
-  setTimeout(() => { showCaption(); showHint(); }, 500);
+  if (deepView) {
+    S.deepDetail = true;
+    S.detailBlend = 1;
+    openDetail({ replace: true });
+  } else {
+    setTimeout(() => { showCaption(); showHint(); }, 450);
+  }
 }
 boot();
 

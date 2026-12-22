@@ -84,5 +84,6 @@ export const sound = {
 
 export function haptic(pattern) {
   if (muted) return;
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
   try { navigator.vibrate?.(pattern); } catch { /* unsupported */ }
 }

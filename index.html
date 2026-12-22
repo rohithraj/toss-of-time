@@ -8,32 +8,38 @@
     <title>Toss of Time — Twenty-one centuries of Indian coins</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%23C9A45C'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23E8D39A' stroke-width='2'/%3E%3C/svg%3E" />
   </head>
-  <body>
+  <body class="pre-toss">
     <canvas id="stage" aria-label="A marble hand holding a coin, ready to toss"></canvas>
 
     <header class="top" id="top">
       <div class="corner-l">
         <button class="icon-btn mini" id="shuffle-btn" aria-pressed="false" aria-label="Shuffle centuries">
-          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-            <path d="M3.5 7h3.2c2.2 0 3.4 1 4.6 3.2l1.4 2.6c1.2 2.2 2.4 3.2 4.6 3.2h3.2M17.5 13.4l2.9 2.6-2.9 2.6M3.5 17h3.2c1.3 0 2.2-.4 3-1.2M20.4 7h-3.2c-1.3 0-2.2.4-3 1.2M17.5 4.4L20.4 7l-2.9 2.6" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
+          <span class="btn-disc">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path d="M3.5 7h3.2c2.2 0 3.4 1 4.6 3.2l1.4 2.6c1.2 2.2 2.4 3.2 4.6 3.2h3.2M17.5 13.4l2.9 2.6-2.9 2.6M3.5 17h3.2c1.3 0 2.2-.4 3-1.2M20.4 7h-3.2c-1.3 0-2.2.4-3 1.2M17.5 4.4L20.4 7l-2.9 2.6" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
         </button>
         <button class="icon-btn mini" id="gallery-btn" aria-label="See all 21 coins">
-          <span class="gold-coin" aria-hidden="true"></span>
+          <span class="btn-disc"><span class="gold-coin" aria-hidden="true"></span></span>
         </button>
       </div>
       <h1 class="wordmark" id="wordmark">Toss of Time</h1>
       <button class="icon-btn mini" id="mute-btn" aria-label="Mute sound" aria-pressed="false">
-        <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
-          <path class="spk" d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor" />
-          <path class="wave" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-          <path class="cross" d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
-        </svg>
+        <span class="btn-disc">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+            <path class="spk" d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor" />
+            <path class="wave" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <path class="cross" d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </span>
       </button>
     </header>
 
     <nav class="dock" id="dock" aria-label="Centuries: press and slide to travel"></nav>
     <div class="dock-label" id="dock-label" aria-hidden="true"></div>
+
+    <p class="epigraph" id="epigraph">Twenty-one centuries of Indian history,<br />one flick at a time.</p>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -41,7 +47,8 @@
       <div class="caption-century"><span class="deva" id="cap-deva"></span><span id="cap-label"></span><span class="cap-face" id="cap-face"></span></div>
       <h2 class="caption-title" id="cap-title"></h2>
       <p class="caption-sub" id="cap-sub"></p>
-      <p class="caption-tap">Tap the coin to read it</p>
+      <p class="caption-flick" id="cap-flick"><span class="chev" aria-hidden="true"></span><span>Flick the coin up to toss</span></p>
+      <p class="caption-tap" id="cap-tap">Tap the coin to read it</p>
     </div>
 
     <p class="hint" id="hint"><span class="chev" aria-hidden="true"></span><span>Flick up to toss</span><em>next · <span id="hint-next"></span></em></p>
@@ -51,12 +58,14 @@
         <header class="g-head">
           <h2 id="gallery-title">The Collection</h2>
           <p id="gallery-count"></p>
+          <p class="g-legend">Full colour &amp; gold dot mark coins you have tossed</p>
         </header>
         <div class="g-grid" id="gallery-grid"></div>
         <p class="g-foot">Twenty-one centuries of Indian coinage, first to twenty-first.</p>
       </div>
+      <div class="top-scrim" aria-hidden="true"></div>
       <button class="icon-btn mini close" id="gallery-close" aria-label="Close collection">
-        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+        <span class="btn-disc"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></span>
       </button>
     </section>
 
@@ -66,7 +75,7 @@
         <div id="callout-labels"></div>
       </div>
       <div class="detail-scroll" id="detail-scroll">
-        <div class="detail-spacer" id="detail-spacer"></div>
+        <div class="detail-spacer" id="detail-spacer"><div class="hero-halo" id="hero-halo" aria-hidden="true"></div></div>
         <article class="detail-body">
           <div class="face-toggle" id="face-toggle" role="group" aria-label="Coin face">
             <button data-face="0" aria-pressed="true">Obverse</button>
@@ -77,13 +86,24 @@
           <p class="d-ruler" id="d-ruler"></p>
           <dl class="d-glance" id="d-glance"></dl>
           <aside class="d-dyk" id="d-dyk"><span>Did you know?</span><p id="d-dyk-text"></p></aside>
+          <details class="d-story" id="d-story">
+            <summary><span>Read the full story</span><i aria-hidden="true"></i></summary>
+            <div class="d-story-body" id="d-story-body"></div>
+          </details>
           <dl class="d-specs" id="d-specs"></dl>
           <div class="d-collected" id="d-collected"></div>
+          <div class="d-actions">
+            <button class="share-btn" id="share-btn" type="button">
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Share this coin</span>
+            </button>
+          </div>
           <p class="d-credit" id="d-credit"></p>
         </article>
       </div>
+      <div class="top-scrim" aria-hidden="true"></div>
       <button class="icon-btn mini close" id="detail-close" aria-label="Close details">
-        <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg>
+        <span class="btn-disc"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></span>
       </button>
     </section>
 
