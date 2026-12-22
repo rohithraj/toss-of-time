@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
-import { createCoin, disposeCoin } from './coin.js';
+import { createCoin, disposeCoin, makeGhosts, disposeGhosts, coinTextures } from './coin.js';
 import { sound, haptic } from './audio.js';
 import { COINS } from './data/index.js';
 import './style.css';
@@ -11,12 +11,29 @@ import './style.css';
  *  One coin, one hand, twenty-one centuries.
  * ------------------------------------------------------------------ */
 
+// optional data (tolerate it being absent while content is being written)
+const annMods = import.meta.glob('./data/annotations.json', { eager: true });
+const ANN = Object.values(annMods)[0]?.default || {};
+
 const $ = (id) => document.getElementById(id);
 const canvas = $('stage');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const params = new URLSearchParams(location.search);
+const lowQ = params.get('q') === 'low';
+const SWAP_FX = ['real', 'glint', 'ripple'].includes(params.get('swap')) ? params.get('swap') : 'glint';
+const FORCE_EDGE = params.get('edge') === '1';
+const BASE = import.meta.env.BASE_URL;
+
+// ---------- persistence ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
+};
+const stats = Object.assign({ tosses: 0, heads: 0, tails: 0, edges: 0, streak: 0, streakSide: -1, diaconis: false }, store.get('tot-stats', {}));
+const collected = new Set(store.get('tot-seen', []));
+let shuffle = !!store.get('tot-shuffle', false);
 
 // ---------- renderer / scene ----------
-const lowQ = new URLSearchParams(location.search).get('q') === 'low';
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowQ, alpha: true, powerPreference: 'high-performance' });
 renderer.setPixelRatio(lowQ ? 1 : Math.min(window.devicePixelRatio, 2.5));
 renderer.setClearColor(0x000000, 0);
@@ -24,28 +41,28 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = !lowQ;
-renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.type = THREE.PCFShadowMap;
 
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
-const envScene = new RoomEnvironment();
-scene.environment = pmrem.fromScene(envScene, 0.035).texture;
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.035).texture;
 scene.environmentIntensity = 0.95;
 
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 
-const key = new THREE.DirectionalLight(0xfff6ea, 1.5);
+const key = new THREE.DirectionalLight(0xfff6ea, 1.55);
 key.position.set(-2.4, 4.2, 4.0);
 key.castShadow = true;
-key.shadow.mapSize.set(1024, 1024);
+key.shadow.mapSize.set(2048, 2048);
 key.shadow.camera.left = -2.5; key.shadow.camera.right = 2.5;
-key.shadow.camera.top = 2.5; key.shadow.camera.bottom = -4;
+key.shadow.camera.top = 2.5; key.shadow.camera.bottom = -4.5;
 key.shadow.camera.near = 0.5; key.shadow.camera.far = 14;
-key.shadow.radius = 6;
+key.shadow.radius = 5;
 key.shadow.bias = -0.0004;
 key.shadow.normalBias = 0.02;
 scene.add(key);
-const rimLight = new THREE.DirectionalLight(0xe9f0ff, 0.55);
+scene.add(key.target);
+const rimLight = new THREE.DirectionalLight(0xe9f0ff, 0.6);
 rimLight.position.set(3, 1.5, -2);
 scene.add(rimLight);
 const fillLight = new THREE.DirectionalLight(0xf8f2e8, 0.35);
@@ -53,14 +70,13 @@ fillLight.position.set(2.2, -1.8, 3.2);
 scene.add(fillLight);
 
 // ---------- layout (world units: coin diameter = 1) ----------
-const layout = { halfH: 2.6, halfW: 1.2, presentY: 0.42, restY: -1.6, detailY: 1.6, detailScale: 0.78 };
+const layout = { halfH: 2.6, halfW: 1.2, restY: -1.6, detailY: 1.6, detailScale: 0.8, wpp: 0.01, heroCy: 200, heroR: 80 };
 
 function fit() {
   const w = window.innerWidth, h = window.innerHeight;
   renderer.setSize(w, h, false);
   camera.aspect = w / h;
   const t = Math.tan(THREE.MathUtils.degToRad(camera.fov / 2));
-  // keep the coin ~44% of the width on phones, and never let the scene get taller than ~5.4 units
   const dW = 1.16 / (t * camera.aspect);
   const dH = 2.55 / t;
   const d = Math.max(dW, dH);
@@ -69,75 +85,124 @@ function fit() {
   camera.updateProjectionMatrix();
   layout.halfH = d * t;
   layout.halfW = layout.halfH * camera.aspect;
-  layout.restY = -layout.halfH + 1.18;
-  layout.presentY = Math.min(0.55, layout.halfH * 0.16);
-  layout.detailY = layout.halfH - 1.02;
-  // place the caption just below the presented coin
-  const v = new THREE.Vector3(0, layout.presentY - 0.68, 0).project(camera);
-  $('caption').style.top = `${((1 - v.y) / 2) * 100}%`;
-  const vh = new THREE.Vector3(0, layout.restY + 0.95, 0).project(camera);
-  $('hint').style.top = `${((1 - vh.y) / 2) * 100}%`;
-  // detail: spacer leaves room for the coin at the top
-  const vd = new THREE.Vector3(0, layout.detailY - 0.62, 0).project(camera);
-  $('detail-spacer').style.height = `${((1 - vd.y) / 2) * 100}vh`;
+  layout.wpp = (2 * layout.halfH) / h;
+  layout.restY = -layout.halfH + 1.32;
+  // detail hero: coin ~42% of the width (capped), leaving gutters for the callouts
+  const safeT = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-t-px')) || 0;
+  const r = Math.min(w * 0.21, 148, h * 0.165);
+  layout.heroR = r;
+  layout.heroCy = safeT + 70 + r + 36;
+  layout.detailScale = (2 * r) * layout.wpp;
+  layout.detailY = layout.halfH - layout.heroCy * layout.wpp;
+  $('detail-spacer').style.height = `${layout.heroCy + r + 44}px`;
+  // caption sits above the coin resting in the hand
+  const v = toScreen(0, layout.restY + 0.62, 0);
+  $('caption').style.top = `${v.y}px`;
   if (hand) placeHand();
-  shadow.position.y = layout.presentY - 0.82;
+  buildDock();
 }
 
-// ---------- contact shadow (soft, height-aware) ----------
-function radialTexture() {
-  const c = document.createElement('canvas');
-  c.width = c.height = 256;
-  const g = c.getContext('2d');
-  const grd = g.createRadialGradient(128, 128, 0, 128, 128, 128);
-  grd.addColorStop(0, 'rgba(0,0,0,0.55)');
-  grd.addColorStop(0.35, 'rgba(0,0,0,0.28)');
-  grd.addColorStop(0.7, 'rgba(0,0,0,0.07)');
-  grd.addColorStop(1, 'rgba(0,0,0,0)');
-  g.fillStyle = grd;
-  g.fillRect(0, 0, 256, 256);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  return t;
+const _v = new THREE.Vector3();
+function toScreen(x, y, z) {
+  _v.set(x, y, z).project(camera);
+  return { x: ((_v.x + 1) / 2) * window.innerWidth, y: ((1 - _v.y) / 2) * window.innerHeight };
 }
-const shadow = new THREE.Mesh(
-  new THREE.PlaneGeometry(1, 1),
-  new THREE.MeshBasicMaterial({ map: radialTexture(), transparent: true, depthWrite: false, opacity: 0 })
-);
-shadow.rotation.x = -Math.PI / 2;
-shadow.renderOrder = -1;
-scene.add(shadow);
 
 // ---------- the coin ----------
-const pivot = new THREE.Group();   // position + orientation driven by the animation
+const pivot = new THREE.Group();   // the visible coin's transform
 scene.add(pivot);
-let coin = null;
-let current = null;   // coin definition on screen
+let coin = null, ghosts = [];      // current coin + its motion-blur ghosts
+let current = null;                // coin definition on screen
+let next = null;                   // { def, group, ghosts, ready }
+
+function attachCoin(group, gh, def) {
+  if (coin) { pivot.remove(coin); disposeCoin(coin); }
+  for (const g of ghosts) scene.remove(g);
+  disposeGhosts(ghosts);
+  coin = group; ghosts = gh; current = def;
+  coin.visible = true;
+  pivot.add(coin);
+  for (const g of ghosts) scene.add(g);
+}
+
+async function buildCoin(def) {
+  const g = await createCoin(def, renderer);
+  g.traverse((o) => { if (o.isMesh) { o.castShadow = true; } });
+  const gh = makeGhosts(g, 4);
+  // upload textures + compile programs now, so the first frame it is seen costs nothing
+  for (const t of coinTextures(g)) renderer.initTexture(t);
+  try {
+    await renderer.compileAsync(g, camera, scene);
+    for (const x of gh) { x.visible = true; await renderer.compileAsync(x, camera, scene); x.visible = false; }
+  } catch { /* compileAsync unsupported: fine */ }
+  return { def, group: g, ghosts: gh, ready: true };
+}
 
 // ---------- the hand ----------
 let hand = null, thumb = null, handInfo = null;
 const handGroup = new THREE.Group();
 scene.add(handGroup);
-const clay = new THREE.MeshStandardMaterial({ color: 0xdcd4c8, roughness: 0.9, metalness: 0, envMapIntensity: 0.58 });
 const restLocal = new THREE.Object3D(); // coinRest in hand space
+const handOrigin = { value: new THREE.Vector3() };
+
+// white Carrara marble: polished, faintly translucent, with soft grey veining
+const marble = new THREE.MeshPhysicalMaterial({
+  color: 0xefece6, roughness: 0.30, metalness: 0,
+  clearcoat: 0.55, clearcoatRoughness: 0.16,
+  sheen: 0.35, sheenColor: new THREE.Color(0xfff5e8), sheenRoughness: 0.5,
+  envMapIntensity: 0.58,
+});
+marble.onBeforeCompile = (sh) => {
+  sh.uniforms.uOrigin = handOrigin;
+  sh.vertexShader = sh.vertexShader
+    .replace('#include <common>', '#include <common>\nvarying vec3 vMPos;\nuniform vec3 uOrigin;')
+    .replace('#include <worldpos_vertex>', '#include <worldpos_vertex>\nvMPos = (modelMatrix * vec4(transformed, 1.0)).xyz - uOrigin;');
+  sh.fragmentShader = sh.fragmentShader
+    .replace('#include <common>', `#include <common>
+varying vec3 vMPos;
+float mh(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float mn(vec3 x){ vec3 i = floor(x); vec3 f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(mh(i), mh(i + vec3(1,0,0)), f.x), mix(mh(i + vec3(0,1,0)), mh(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(mh(i + vec3(0,0,1)), mh(i + vec3(1,0,1)), f.x), mix(mh(i + vec3(0,1,1)), mh(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float mf(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * mn(p); p *= 2.03; a *= 0.5; } return s; }`)
+    .replace('#include <color_fragment>', `#include <color_fragment>
+  {
+    vec3 p = vMPos * 2.1;
+    float turb = mf(p * 1.15);
+    float cloud = smoothstep(0.32, 0.78, mf(p * 0.65 + 3.1));
+    float w1 = abs(sin(p.x * 1.5 + p.y * 0.85 - p.z * 0.55 + turb * 6.2));
+    float w2 = abs(sin(p.y * 2.7 - p.x * 0.7 - p.z * 1.1 + mf(p * 2.4 + 7.0) * 6.8));
+    float vein = (1.0 - smoothstep(0.0, 0.095, w1)) * 0.42 + (1.0 - smoothstep(0.0, 0.038, w2)) * 0.24;
+    vec3 coolGrey = vec3(0.34, 0.36, 0.40);
+    vec3 warmVein = vec3(0.28, 0.29, 0.32);
+    diffuseColor.rgb = mix(diffuseColor.rgb, coolGrey, cloud * 0.14);
+    diffuseColor.rgb = mix(diffuseColor.rgb, warmVein, clamp(vein, 0.0, 0.58));
+    diffuseColor.rgb *= 0.96 + 0.05 * mf(p * 6.5);
+  }`);
+};
 
 async function loadHand() {
   try {
-    const gltf = await new GLTFLoader().loadAsync(`${import.meta.env.BASE_URL}models/hand.glb`);
+    const gltf = await new GLTFLoader().loadAsync(`${BASE}models/hand.glb`);
     hand = gltf.scene;
     hand.traverse((o) => {
       if (o.isMesh) {
-        o.material = clay;
+        o.material = marble;
         o.castShadow = true;
         o.receiveShadow = true;
       }
     });
     thumb = hand.getObjectByName('thumb');
     const cr = hand.getObjectByName('coinRest');
-    try { handInfo = await (await fetch(`${import.meta.env.BASE_URL}models/hand.json`)).json(); } catch { handInfo = null; }
+    try { handInfo = await (await fetch(`${BASE}models/hand.json`)).json(); } catch { handInfo = null; }
     if (cr) {
-      restLocal.position.copy(cr.position);
-      restLocal.quaternion.copy(cr.quaternion);
+      cr.updateWorldMatrix(true, false);
+      // coinRest relative to the hand root
+      const m = new THREE.Matrix4().copy(hand.matrixWorld).invert().multiply(cr.matrixWorld);
+      m.decompose(restLocal.position, restLocal.quaternion, new THREE.Vector3());
+    } else if (handInfo?.coinRest) {
+      restLocal.position.fromArray(handInfo.coinRest.position);
+      restLocal.quaternion.fromArray(handInfo.coinRest.quaternion);
     }
     if (thumb) thumb.userData.base = thumb.quaternion.clone();
     handGroup.add(hand);
@@ -145,310 +210,452 @@ async function loadHand() {
   } catch (e) {
     console.warn('hand model unavailable', e);
     hand = null;
+    restLocal.quaternion.setFromEuler(new THREE.Euler(-1.05, 0, 0));
   }
 }
 
-function placeHand() {
-  // the coin's rest point sits at layout.restY; the hand hangs below it
-  handGroup.position.set(0.05, layout.restY, 0.25);
-}
+const handBase = new THREE.Vector3();
+function placeHand() { handBase.set(0.05, layout.restY, 0.25); }
 
-// rest pose of the coin in world space
-const _m = new THREE.Matrix4();
-function restPose(outPos, outQuat) {
-  handGroup.updateMatrixWorld(true);
-  if (hand) {
-    restLocal.updateMatrix();
-    _m.multiplyMatrices(handGroup.matrixWorld, restLocal.matrix);
-    const s = new THREE.Vector3();
-    _m.decompose(outPos, outQuat, s);
-  } else {
-    outPos.set(0.05, layout.restY, 0.25);
-    outQuat.setFromEuler(new THREE.Euler(-1.05, 0, 0));
-  }
-}
-
-// ---------- animation state ----------
-const S = {
-  mode: 'loading', // rest | returning | flight | presented | detail
-  t: 0,
-  // flight parameters
-  f: null,
-  // presented interaction
-  flip: 0, flipVel: 0, yaw: 0, yawVel: 0, dragging: false,
-  // spring helpers
-  scale: 1, scaleVel: 0,
-  y: 0, yVel: 0,
-  shownFace: 0, // 0 obverse, 1 reverse
-  detailBlend: 0,
-};
-
-const tmpQ = new THREE.Quaternion();
-const qx = (a) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), a);
-const qy = (a) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), a);
-const qz = (a) => new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), a);
-const restPos = new THREE.Vector3();
-const restQuat = new THREE.Quaternion();
-
-// ---------- coin order: random, no repeats until all 21 are seen ----------
-const seen = new Set();
-function pickNext() {
-  const pool = COINS.filter((c) => c !== current && !seen.has(c.id));
-  const list = pool.length ? pool : COINS.filter((c) => c !== current);
-  if (!pool.length) seen.clear();
-  return list[Math.floor(Math.random() * list.length)];
-}
-let nextCoin = null;   // preloaded THREE.Group for the next toss
-let nextDef = null;
-
-async function prepareNext() {
-  nextDef = pickNext();
-  const g = await createCoin(nextDef, renderer);
-  g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  if (nextDef === nextDefPending()) nextCoin = g;
-  return g;
-}
-function nextDefPending() { return nextDef; }
-
-function setCoin(group, def) {
-  if (coin) {
-    pivot.remove(coin);
-    disposeCoin(coin);
-  }
-  coin = group;
-  current = def;
-  pivot.add(coin);
-}
-
-// ---------- tossing ----------
-function startToss() {
-  if (!nextCoin) return; // still loading
-  S.mode = 'flight';
-  S.t = 0;
-  restPose(restPos, restQuat);
-  const landReverse = Math.random() < 0.38; // obverse more often: the "face" is the story
-  // flip angle convention: q = qx(theta). Rest orientation is approx qx(restTheta).
-  const restEuler = new THREE.Euler().setFromQuaternion(restQuat, 'XYZ');
-  const theta0 = restEuler.x;
-  const residual = restQuat.clone().multiply(qx(-theta0)); // leftover yaw/roll of the rest pose
-  const turns = 5 + Math.floor(Math.random() * 3);
-  // spin forward (top edge away from the viewer at launch); medal alignment keeps reverse upright via yaw = PI
-  const theta1 = -turns * Math.PI * 2;
-  const yawTarget = landReverse ? Math.PI : 0;
-  const g = 19;
-  const apexY = Math.min(layout.halfH - 0.75, layout.presentY + 2.1);
-  const v0 = Math.sqrt(2 * g * (apexY - restPos.y));
-  const tUp = v0 / g;
-  const tDown = Math.sqrt(2 * (apexY - layout.presentY) / g);
-  S.f = {
-    p0: restPos.clone(), theta0, theta1, yawTarget, residual, g, v0, tUp, tCatch: tUp + tDown,
-    tSpin: tUp + tDown + 0.5, apexY, swapped: false, caught: false,
-    yawAmp: (Math.random() - 0.5) * 0.9, rollAmp: (Math.random() - 0.5) * 0.35,
-    driftX: (Math.random() - 0.5) * 0.25, landReverse,
-  };
-  S.shownFace = landReverse ? 1 : 0;
-  flickThumb();
-  sound.flick(current?.metal);
-  haptic(12);
-  hideCaption();
-  $('hint').classList.add('gone');
-  canvas.setAttribute('aria-label', 'The coin is in the air');
-}
-
-function returnToHand(then) {
-  S.mode = 'returning';
-  S.t = 0;
-  restPose(restPos, restQuat);
-  S.ret = { p0: pivot.position.clone(), q0: pivot.quaternion.clone(), s0: pivot.scale.x, then };
-  hideCaption();
-}
-
-// thumb flick
-let thumbT = -1;
-function flickThumb() { thumbT = 0; }
-function updateThumb(dt) {
-  if (!thumb || thumbT < 0) return;
-  thumbT += dt;
-  const axis = handInfo?.thumb?.flickAxis ? new THREE.Vector3(...handInfo.thumb.flickAxis).normalize() : new THREE.Vector3(1, 0, 0);
-  const ang = handInfo?.thumb?.flickAngle ?? 0.6;
-  // fast snap out (70 ms), then a slower damped return
-  let a;
-  if (thumbT < 0.07) a = Math.sin((thumbT / 0.07) * Math.PI / 2);
-  else {
-    const u = thumbT - 0.07;
-    a = Math.exp(-u * 7) * Math.cos(u * 9);
-    if (u > 1.2) { a = 0; thumbT = -1; }
-  }
-  thumb.quaternion.copy(thumb.userData.base).multiply(new THREE.Quaternion().setFromAxisAngle(axis, ang * a));
-  // the whole hand gives a little with the flick
-  handGroup.position.y = layout.restY - 0.05 * Math.max(0, a);
-}
-
-// ---------- per-frame ----------
-const clock = new THREE.Clock();
-let elapsed = 0;
-
+// ---------- math helpers ----------
+const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
+const qx = (a, q = new THREE.Quaternion()) => q.setFromAxisAngle(X, a);
+const qy = (a, q = new THREE.Quaternion()) => q.setFromAxisAngle(Y, a);
+const qz = (a, q = new THREE.Quaternion()) => q.setFromAxisAngle(Z, a);
+const ease = (u) => u * u * (3 - 2 * u);
 function damp(x, v, target, k, c, dt) {
-  // critically/under-damped spring, semi-implicit Euler
   const a = -k * (x - target) - c * v;
   v += a * dt;
   x += v * dt;
   return [x, v];
 }
 
-function frame() {
-  const dtRaw = Math.min(clock.getDelta(), 1 / 20);
+// world pose of the coin resting in the hand (face 0 = heads/obverse up, 1 = tails/reverse up)
+const _m = new THREE.Matrix4(), _s = new THREE.Vector3();
+function restPose(outPos, outQuat) {
+  handGroup.updateMatrixWorld(true);
+  restLocal.updateMatrix();
+  _m.multiplyMatrices(handGroup.matrixWorld, restLocal.matrix);
+  _m.decompose(outPos, outQuat, _s);
+}
+const restTilt = () => new THREE.Euler().setFromQuaternion(restLocal.quaternion, 'XYZ').x;
+
+function landedPose(outPos, outQuat, face, edge) {
+  restPose(outPos, outQuat);
+  if (edge) {
+    // standing on its rim, facing the viewer
+    outQuat.multiply(qx(-restTilt()));
+    outPos.y += 0.44;
+    outPos.z += 0.04;
+  } else if (face) {
+    outQuat.multiply(qy(Math.PI));
+  }
+}
+
+// ---------- state ----------
+const S = {
+  mode: 'loading',   // rest | windup | flight | detail | gallery
+  t: 0,
+  f: null,
+  face: 0, edge: false,
+  wob: 0, wobVel: 0,               // catch wobble
+  handY: 0, handVel: 0,            // hand give
+  detailBlend: 0,
+  dYaw: 0, dYawVel: 0, dFace: 0, dragging: false,
+  intro: 0,                        // coin turning into view (from the gallery)
+  scrollPx: 0,
+  calloutA: 0,
+  detailFrom: 'home',
+};
+
+// ---------- coin order ----------
+const byId = (id) => COINS.find((c) => c.id === id);
+let shuffleBag = [];
+function pickNext(from) {
+  if (shuffle) {
+    if (!shuffleBag.length) shuffleBag = COINS.filter((c) => c !== from).sort(() => Math.random() - 0.5);
+    let d = shuffleBag.pop();
+    if (d === from) d = shuffleBag.pop() || COINS.find((c) => c !== from);
+    return d;
+  }
+  // present -> past: 21, 20, ... 1, then back to the present
+  const i = COINS.indexOf(from);
+  return COINS[(i - 1 + COINS.length) % COINS.length];
+}
+
+let prepToken = 0;
+let pendingToss = null;
+async function prepareNext(def) {
+  const d = def || pickNext(current);
+  if (next && next.def === d) return next;
+  const tok = ++prepToken;
+  if (next?.group) { disposeCoin(next.group); disposeGhosts(next.ghosts); }
+  next = { def: d, ready: false };
+  updateHint();
+  const built = await buildCoin(d);
+  if (tok !== prepToken) { disposeCoin(built.group); disposeGhosts(built.ghosts); return null; }
+  next = built;
+  if (pendingToss) { const p = pendingToss; pendingToss = null; toss(p); }
+  return next;
+}
+
+// ---------- tossing ----------
+const restPos = new THREE.Vector3(), restQuat = new THREE.Quaternion();
+const tmpQ = new THREE.Quaternion(), tmpQ2 = new THREE.Quaternion();
+
+function toss(power = 1) {
+  sound.unlock();
+  if (S.mode !== 'rest' || S.detailBlend > 0.05) return;
+  if (!next?.ready) { pendingToss = power; return; }
+  S.mode = 'windup';
+  S.t = 0;
+  S.power = THREE.MathUtils.clamp(power, 0.88, 1.12);
+  thumbT = 0;
+  hideCaption();
+  hideHint();
+  hideToast();
+  canvas.setAttribute('aria-label', 'The coin is in the air');
+}
+
+const WINDUP = 0.085;
+function launch() {
+  S.mode = 'flight';
+  S.t = 0;
+  landedPose(curPos, curQuat, S.face, S.edge);
+  restPose(restPos, restQuat);
+  const edge = FORCE_EDGE || Math.random() < 1 / 6000;
+  const face = Math.random() < 0.5 ? 0 : 1;   // a true coin: heads or tails, 50/50
+  const g = 17.5;
+  const apexY = Math.min(layout.halfH - 1.05, restPos.y + 3.35 * S.power);
+  const v0 = Math.sqrt(2 * g * (apexY - curPos.y));
+  const T = (2 * v0) / g;
+  const revs = Math.max(4, Math.round(5.4 * T));
+  // start continuously from whatever pose the coin is resting in (heads, tails, or edge)
+  const theta0 = S.edge ? -restTilt() : S.face ? -Math.PI : 0;
+  const phi0 = S.edge ? 0 : S.face ? Math.PI : 0;
+  const phi1 = face && !edge ? Math.PI : 0;
+  let theta1 = -revs * Math.PI * 2;
+  if (edge) theta1 -= restTilt();            // rest * qx(-tilt) faces the viewer
+  else if (face) theta1 -= Math.PI;
+  S.f = {
+    p0: curPos.clone(), q0: restQuat.clone(), g, v0, T, theta0, theta1, phi0, phi1, face, edge,
+    driftX: (Math.random() - 0.5) * 0.22, swapped: false, prevDot: null,
+    precess: (Math.random() - 0.5) * 0.45, tau: 0, swapTau: Infinity,
+  };
+  sound.flick(current?.metal);
+  haptic(12);
+  S.handVel -= 1.1; // recoil
+}
+
+// thumb: wind-up, snap, damped return
+let thumbT = -1;
+function updateThumb(dt) {
+  if (!thumb || thumbT < 0) return;
+  thumbT += dt;
+  const axis = handInfo?.thumb?.flickAxis ? new THREE.Vector3(...handInfo.thumb.flickAxis).normalize() : X;
+  const ang = handInfo?.thumb?.flickAngle ?? 0.52;
+  let a;
+  if (thumbT < WINDUP) a = -0.22 * ease(thumbT / WINDUP);
+  else if (thumbT < WINDUP + 0.06) a = -0.22 + 1.22 * Math.sin(((thumbT - WINDUP) / 0.06) * Math.PI / 2);
+  else {
+    const u = thumbT - WINDUP - 0.06;
+    a = Math.exp(-u * 6.5) * Math.cos(u * 8.5);
+    if (u > 1.4) { a = 0; thumbT = -1; }
+  }
+  thumb.quaternion.copy(thumb.userData.base).multiply(tmpQ.setFromAxisAngle(axis, ang * a));
+}
+
+// sub-frame pose of the coin in flight at simulated time tau
+const _p = new THREE.Vector3();
+function flightPose(f, tau, outPos, outQuat) {
+  const u = Math.min(1, tau / f.T);
+  restPose(restPos, restQuat);  // the hand moves; land exactly where it is now
+  const y = f.p0.y + f.v0 * tau - 0.5 * f.g * tau * tau;
+  const arc = Math.sin(u * Math.PI);
+  outPos.set(f.p0.x + f.driftX * arc, y, f.p0.z + arc * 0.75);
+  // blend the very end onto the live rest point (hand dip)
+  const k = Math.pow(u, 6);
+  outPos.x += (restPos.x - f.p0.x) * k;
+  outPos.y += (restPos.y - f.p0.y) * k;
+  outPos.z += (restPos.z - f.p0.z) * k;
+  if (f.edge) { outPos.y += 0.44 * k; outPos.z += 0.04 * k; }
+  // constant spin (a real flick), with a whisper of precession mid-air
+  const theta = f.theta0 + (f.theta1 - f.theta0) * u;
+  const phi = f.phi0 + (f.phi1 - f.phi0) * ease(u);
+  const prec = f.precess * arc;
+  outQuat.copy(restQuat).multiply(qz(prec, tmpQ2)).multiply(qx(theta, tmpQ)).multiply(qz(phi, tmpQ2));
+}
+
+// ---------- FX at the moment of the swap ----------
+function starTexture() {
+  const c = document.createElement('canvas');
+  c.width = c.height = 128;
+  const g = c.getContext('2d');
+  const grd = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+  grd.addColorStop(0, 'rgba(255,250,235,1)');
+  grd.addColorStop(0.12, 'rgba(246,214,140,0.9)');
+  grd.addColorStop(0.4, 'rgba(214,170,80,0.18)');
+  grd.addColorStop(1, 'rgba(214,170,80,0)');
+  g.fillStyle = grd;
+  g.fillRect(0, 0, 128, 128);
+  g.globalCompositeOperation = 'lighter';
+  for (const [w, h] of [[128, 5], [5, 128]]) {
+    const lg = g.createRadialGradient(64, 64, 0, 64, 64, 64);
+    lg.addColorStop(0, 'rgba(255,240,200,0.95)');
+    lg.addColorStop(1, 'rgba(230,180,90,0)');
+    g.fillStyle = lg;
+    g.fillRect(64 - w / 2, 64 - h / 2, w, h);
+  }
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  return t;
+}
+const glint = new THREE.Sprite(new THREE.SpriteMaterial({ map: starTexture(), transparent: true, depthTest: false, depthWrite: false, opacity: 0 }));
+glint.renderOrder = 10;
+glint.visible = false;
+scene.add(glint);
+
+const ring = new THREE.Mesh(
+  new THREE.PlaneGeometry(1, 1),
+  new THREE.ShaderMaterial({
+    uniforms: { uA: { value: 0 }, uW: { value: 0.05 }, uColor: { value: new THREE.Color(0xc9a45c) } },
+    transparent: true, depthTest: false, depthWrite: false,
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+    fragmentShader: `varying vec2 vUv; uniform float uA, uW; uniform vec3 uColor;
+      void main(){ float d = length(vUv - 0.5) * 2.0;
+        float r = exp(-pow((d - 0.86) / uW, 2.0)) + 0.45 * exp(-pow((d - 0.7) / (uW * 2.2), 2.0));
+        float glow = (1.0 - smoothstep(0.0, 0.9, d)) * 0.10;
+        gl_FragColor = vec4(uColor, (r + glow) * uA); }`,
+  })
+);
+ring.renderOrder = 9;
+ring.visible = false;
+scene.add(ring);
+
+let fxT = -1;
+const fxAt = new THREE.Vector3();
+function triggerSwapFx(at) {
+  fxAt.copy(at);
+  fxT = 0;
+}
+function updateFx(dt) {
+  const glow = (m, k) => coin?.traverse((o) => {
+    if (o.isMesh && o.material.emissive) { o.material.emissive.setRGB(1, 0.86, 0.62).multiplyScalar(k); }
+  });
+  if (fxT < 0) return;
+  fxT += dt;
+  if (SWAP_FX === 'glint') {
+    const u = fxT / 0.42;
+    const a = u < 0.25 ? ease(u / 0.25) : 1 - ease(Math.min(1, (u - 0.25) / 0.75));
+    glint.visible = u < 1;
+    glint.material.opacity = a;
+    glint.material.rotation = 0.2 + fxT * 1.4;
+    glint.position.copy(pivot.position).add(_p.set(0.34, 0.14, 0.3));
+    glint.scale.setScalar(0.28 + 0.64 * a);
+    glow(coin, 0.24 * a);
+    if (u >= 1) { fxT = -1; glow(coin, 0); }
+  } else if (SWAP_FX === 'ripple') {
+    const u = fxT / 0.92;
+    const a = (1 - ease(Math.min(1, u))) * Math.min(1, u * 8);
+    ring.visible = u < 1;
+    ring.position.copy(fxAt);
+    ring.quaternion.copy(camera.quaternion);
+    ring.scale.setScalar(1.0 + 3.2 * (1 - Math.pow(1 - Math.min(1, u), 3)));
+    ring.material.uniforms.uA.value = 0.58 * a;
+    ring.material.uniforms.uW.value = 0.032 + 0.038 * u;
+    glow(coin, 0.42 * Math.max(0, 1 - u * 2.5));
+    if (u >= 1) { fxT = -1; glow(coin, 0); }
+  } else {
+    fxT = -1;
+  }
+}
+
+// ---------- per-frame ----------
+let lastT = 0, elapsed = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const dtRaw = Math.min((now - (lastT || now)) / 1000, 1 / 20);
+  lastT = now;
   elapsed += dtRaw;
   const steps = 4;
-  const dt = dtRaw / steps;
-  for (let i = 0; i < steps; i++) step(dt);
+  for (let i = 0; i < steps; i++) step(dtRaw / steps);
   updateThumb(dtRaw);
-  updateShadow();
+  updateFx(dtRaw);
+  updateGhosts(dtRaw);
+  if (S.mode === 'detail' || S.detailBlend > 0.01) updateCallouts(dtRaw);
+  // the gallery covers everything; stop drawing once it has faded in
+  if (S.mode === 'gallery' && performance.now() - galleryAt > 700) return;
   renderer.render(scene, camera);
-  requestAnimationFrame(frame);
 }
+
+const curPos = new THREE.Vector3(), curQuat = new THREE.Quaternion();
+const heroPos = new THREE.Vector3(), heroQuat = new THREE.Quaternion();
 
 function step(dt) {
   S.t += dt;
-  if (S.mode === 'rest') {
-    restPose(restPos, restQuat);
-    pivot.position.copy(restPos);
-    pivot.quaternion.copy(restQuat);
-    pivot.scale.setScalar(1);
-  } else if (S.mode === 'returning') {
-    const r = S.ret;
-    const u = Math.min(1, S.t / 0.55);
-    const e = u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2;
-    restPose(restPos, restQuat);
-    pivot.position.lerpVectors(r.p0, restPos, e);
-    pivot.position.y += Math.sin(u * Math.PI) * 0.35; // small arc
-    pivot.quaternion.slerpQuaternions(r.q0, restQuat, e);
-    pivot.scale.setScalar(r.s0 + (1 - r.s0) * e);
-    if (u >= 1) {
-      S.mode = 'rest';
-      sound.settle();
-      haptic(6);
-      setTimeout(() => r.then?.(), 140);
-    }
-  } else if (S.mode === 'flight') {
-    flightStep(dt);
-  } else if (S.mode === 'presented' || S.mode === 'detail') {
-    presentedStep(dt);
+  // hand: a soft spring for recoil and catch, and a breath of life at rest
+  [S.handY, S.handVel] = damp(S.handY, S.handVel, 0, 140, 13, dt);
+  const breath = reduceMotion ? 0 : Math.sin(elapsed * 1.1) * 0.006;
+  const eb = ease(S.detailBlend);
+  handGroup.position.set(handBase.x, handBase.y + S.handY + breath - eb * 2.4, handBase.z);
+  handOrigin.value.copy(handGroup.position);
+
+  if (S.mode === 'windup') {
+    landedPose(curPos, curQuat, S.face, S.edge);
+    pivot.position.copy(curPos);
+    pivot.quaternion.copy(curQuat);
+    S.handVel -= dt * 9; // the hand loads, ever so slightly
+    if (S.t >= WINDUP) launch();
+    return;
   }
+  if (S.mode === 'flight') { flightStep(dt); return; }
+
+  // rest / detail / gallery: blend between the coin in the hand and the hero position
+  const target = S.mode === 'detail' || S.mode === 'gallery' ? 1 : 0;
+  const rate = target ? 3.6 : 4.2;
+  S.detailBlend += (target - S.detailBlend) * Math.min(1, dt * rate);
+  if (Math.abs(target - S.detailBlend) < 0.0005) S.detailBlend = target;
+  const b = ease(S.detailBlend);
+
+  // catch wobble
+  [S.wob, S.wobVel] = damp(S.wob, S.wobVel, 0, 420, 9, dt);
+  landedPose(curPos, curQuat, S.face, S.edge);
+  if (S.wob) curQuat.multiply(qx(S.wob, tmpQ));
+  if (S.edge) curQuat.multiply(qy(Math.sin(elapsed * 2.2) * 0.04, tmpQ));
+
+  // detail: yaw spring toward the chosen face (obverse 0 / reverse PI)
+  if (!S.dragging) [S.dYaw, S.dYawVel] = damp(S.dYaw, S.dYawVel, S.dFace * Math.PI, 60, 11, dt);
+  S.intro += (1 - S.intro) * Math.min(1, dt * 3.2);
+  heroPos.set(0, layout.detailY + S.scrollPx * layout.wpp, 0);
+  heroQuat.copy(qy(S.dYaw - (1 - S.intro) * 1.25)).multiply(qx(reduceMotion ? 0 : Math.sin(elapsed * 0.8) * 0.025, tmpQ));
+
+  pivot.position.lerpVectors(curPos, heroPos, b);
+  pivot.position.z += Math.sin(b * Math.PI) * 0.6; // lifts toward you on the way up
+  pivot.quaternion.slerpQuaternions(curQuat, heroQuat, b);
+  pivot.scale.setScalar(1 + (layout.detailScale - 1) * b);
 }
 
 function flightStep(dt) {
   const f = S.f;
-  const t = S.t;
-  // --- vertical: ballistic until the catch, then a soft magnetic spring
-  let y;
-  if (t < f.tCatch) {
-    y = f.p0.y + f.v0 * t - 0.5 * f.g * t * t;
-    S.y = y;
-    S.yVel = f.v0 - f.g * t;
-  } else {
-    if (!f.caught) {
-      f.caught = true;
-      S.yVel *= 0.32;
-      sound.catch(nextDef?.metal || current?.metal);
-      haptic([8, 30, 6]);
-    }
-    [S.y, S.yVel] = damp(S.y, S.yVel, layout.presentY, 70, 9.5, dt);
-    y = S.y;
-  }
-  // --- horizontal / depth: ease from the hand to centre stage, coming toward the viewer at the apex
-  const u = Math.min(1, t / f.tCatch);
-  const eu = 1 - Math.pow(1 - u, 3);
-  const x = f.p0.x * (1 - eu) + Math.sin(u * Math.PI) * f.driftX;
-  const z = f.p0.z * (1 - eu) + Math.sin(u * Math.PI) * 0.55;
-  pivot.position.set(x, y, z);
-
-  // --- spin: strong at launch, decaying; lands exactly upright on obverse or reverse
-  const us = Math.min(1, t / f.tSpin);
-  const s = 1 - Math.pow(1 - us, 2.6);
-  const theta = f.theta0 + (f.theta1 - f.theta0) * s;
-  // precession wobble (a real flipped coin's axis wanders)
-  const wob = Math.exp(-t * 1.4);
-  const yawBase = f.yawTarget * (1 - Math.pow(1 - us, 2.2));
-  const yaw = yawBase + f.yawAmp * Math.sin(t * 7.3) * wob;
-  const roll = f.rollAmp * Math.sin(t * 5.1 + 0.7) * wob;
-  const residual = new THREE.Quaternion().slerpQuaternions(f.residual, new THREE.Quaternion(), Math.min(1, t / 0.5));
-  pivot.quaternion.copy(qy(yaw)).multiply(qz(roll)).multiply(residual).multiply(qx(theta));
+  // a touch of hang-time at the apex (not in the pure-realism variant)
+  const warp = SWAP_FX === 'real' ? 0 : SWAP_FX === 'ripple' ? 0.3 : 0.2;
+  const rate = 1 - warp * Math.exp(-Math.pow((f.tau - f.T / 2) / 0.16, 2));
+  f.tau += dt * rate;
+  const tau = Math.min(f.tau, f.T);
+  flightPose(f, tau, curPos, curQuat);
+  pivot.position.copy(curPos);
+  pivot.quaternion.copy(curQuat);
   pivot.scale.setScalar(1);
 
-  // --- swap the coin while it is edge-on near the apex, where nothing can be read
-  if (!f.swapped && t > f.tUp * 0.6 && Math.abs(Math.cos(theta)) < 0.3) {
+  // swap at the instant the coin turns edge-on near the apex: one face leaves, another arrives
+  const n = _p.copy(Z).applyQuaternion(curQuat);
+  const toCam = _v.copy(camera.position).sub(curPos).normalize();
+  const dot = n.dot(toCam);
+  if (!f.swapped && tau > f.T * 0.4 && f.prevDot !== null && (dot === 0 || Math.sign(dot) !== Math.sign(f.prevDot))) {
     f.swapped = true;
-    seen.add(nextDef.id);
-    setCoin(nextCoin, nextDef);
-    nextCoin = null;
-    updateProgress();
+    f.swapTau = tau;
+    swapCoin();
+    triggerSwapFx(curPos);
   }
+  f.prevDot = dot;
 
-  if (t >= f.tSpin && Math.abs(S.yVel) < 0.05 && Math.abs(S.y - layout.presentY) < 0.01) {
-    S.mode = 'presented';
-    S.flip = 0;
-    S.flipVel = 0;
-    S.yaw = f.yawTarget;
-    S.yawVel = 0;
-    onLanded();
+  if (f.tau >= f.T) land();
+}
+
+let oldCoin = null; // the coin that left, kept until landing so its ghosts can finish
+function swapCoin() {
+  oldCoin = { group: coin, ghosts };
+  pivot.remove(coin);
+  coin = next.group; ghosts = next.ghosts; current = next.def;
+  coin.visible = true;
+  pivot.add(coin);
+  for (const g of ghosts) scene.add(g);
+  next = null;
+  setTint(current);
+}
+
+function land() {
+  const f = S.f;
+  if (!f.swapped) { f.swapped = true; swapCoin(); }
+  S.face = f.face; S.edge = f.edge;
+  S.mode = 'rest';
+  S.t = 0;
+  S.wob = 0; S.wobVel = f.edge ? 2.5 : 5.5;
+  S.handVel -= 1.9;  // the hand gives with the catch
+  sound.catch(current?.metal);
+  haptic([8, 30, 6]);
+  if (oldCoin) {
+    for (const g of oldCoin.ghosts) scene.remove(g);
+    disposeCoin(oldCoin.group);
+    disposeGhosts(oldCoin.ghosts);
+    oldCoin = null;
+  }
+  setTimeout(onLanded, 380);
+}
+
+// motion blur: ghosts sit a few milliseconds behind the coin, sharing its path
+function updateGhosts() {
+  const all = [...ghosts, ...(oldCoin ? oldCoin.ghosts : [])];
+  for (const g of all) g.visible = false;
+  if (S.mode !== 'flight' || lowQ) return;
+  const f = S.f;
+  const fadeIn = Math.min(1, f.tau / 0.06), fadeOut = Math.min(1, (f.T - f.tau) / 0.05);
+  const k = Math.max(0, Math.min(fadeIn, fadeOut));
+  const shutter = 1 / 180;
+  const ops = [0.30, 0.19, 0.11, 0.05];
+  for (let i = 0; i < ops.length; i++) {
+    const tau = Math.max(0, f.tau - (i + 1) * shutter);
+    const set = oldCoin && tau < f.swapTau ? oldCoin.ghosts : ghosts;
+    const g = set[i];
+    if (!g) continue;
+    flightPose(f, tau, g.position, g.quaternion);
+    g.visible = k > 0.01;
+    g.traverse((o) => { if (o.isMesh) o.material.opacity = ops[i] * k; });
   }
 }
 
-function presentedStep(dt) {
-  const inDetail = S.mode === 'detail';
-  S.detailBlend += ((inDetail ? 1 : 0) - S.detailBlend) * Math.min(1, dt * 5.5);
-  const b = S.detailBlend;
-  const eb = b * b * (3 - 2 * b);
-
-  if (!S.dragging) {
-    // flip springs back flat; yaw snaps to nearest upright face (obverse 0 or reverse PI)
-    const nearestFlip = Math.round(S.flip / (Math.PI * 2)) * Math.PI * 2;
-    [S.flip, S.flipVel] = damp(S.flip, S.flipVel, nearestFlip, 38, 7.5, dt);
-    if (inDetail) {
-      S.yawVel += (0.42 - S.yawVel) * Math.min(1, dt * 2);
-      S.yaw += S.yawVel * dt;
-    } else {
-      const home = Math.round(S.yaw / Math.PI) * Math.PI;
-      [S.yaw, S.yawVel] = damp(S.yaw, S.yawVel, home, 30, 6.5, dt);
-    }
-    S.shownFace = Math.abs(Math.round(S.yaw / Math.PI)) % 2;
-  }
-  const bob = reduceMotion ? 0 : Math.sin(elapsed * 1.15) * 0.018 * (1 - eb);
-  const sway = reduceMotion ? 0 : Math.sin(elapsed * 0.7) * 0.07 * (1 - eb);
-  const y = layout.presentY + (layout.detailY - layout.presentY) * eb + bob;
-  pivot.position.set(0, y, 0);
-  pivot.quaternion.copy(qy(S.yaw + sway)).multiply(qx(S.flip + Math.sin(elapsed * 0.9) * 0.04 * (1 - eb)));
-  pivot.scale.setScalar(1 + (layout.detailScale - 1) * eb);
-  handGroup.position.y = layout.restY - eb * 2.2;
-}
-
-function updateShadow() {
-  // shadow lives under the presented position; fades with height and when in the hand / detail
-  const h = Math.max(0, pivot.position.y - (layout.presentY - 0.82));
-  let k = 0;
-  if (S.mode === 'presented') k = 1;
-  else if (S.mode === 'flight') k = S.f && S.t > S.f.tUp ? Math.min(1, (S.t - S.f.tUp) / (S.f.tCatch - S.f.tUp)) : 0;
-  else if (S.mode === 'detail') k = 1 - S.detailBlend;
-  const tilt = Math.abs(new THREE.Vector3(0, 0, 1).applyQuaternion(pivot.quaternion).y);
-  const sc = 0.6 + h * 0.35;
-  shadow.scale.set(sc * 1.25, sc * (0.34 + tilt * 0.4), 1);
-  shadow.position.x = pivot.position.x * 0.9;
-  shadow.material.opacity = k * Math.max(0, 0.75 - (h - 0.82) * 0.25);
-}
-
-// ---------- caption / detail UI ----------
-function centuryLabel(def) { return def.centuryLabel || `${def.century}th century`; }
+// ---------- caption / hint / toast ----------
+const ORD = (n) => `${n}${(n % 100 > 10 && n % 100 < 14) ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' }[n % 10] || 'th')}`;
+function centuryLabel(def) { return def.centuryLabel || `${ORD(def.century)} century`; }
+const faceWord = () => (S.edge ? 'On its edge' : S.face ? 'Tails' : 'Heads');
 
 function showCaption() {
   const d = current;
   $('cap-deva').textContent = d.centuryNumeralDevanagari || '';
   $('cap-label').textContent = centuryLabel(d);
+  $('cap-face').textContent = stats.tosses ? faceWord() : '';
   $('cap-title').textContent = d.title;
-  $('cap-sub').innerHTML = `${escapeHtml(d.dynasty || '')}${d.ruler ? ' · ' + escapeHtml(d.ruler) : ''}<span class="caption-tap">Tap coin for story</span>`;
+  $('cap-sub').textContent = [d.dynasty, d.ruler].filter(Boolean).join(' · ');
+  $('caption').classList.toggle('edge', S.edge);
   $('caption').classList.add('show');
 }
 function hideCaption() { $('caption').classList.remove('show'); }
+
+function updateHint() {
+  if (!next?.def) return;
+  $('hint-next').textContent = `${centuryLabel(next.def)}`;
+}
+let hintTimer = 0;
+function showHint(force) {
+  clearTimeout(hintTimer);
+  const learned = stats.tosses >= 3;
+  if (learned && !force) return;
+  updateHint();
+  $('hint').classList.add('show');
+  if (learned) hintTimer = setTimeout(hideHint, 4200);
+}
+function hideHint() { $('hint').classList.remove('show'); }
+
+let toastTimer = 0;
+function toast(html, ms = 6500) {
+  const el = $('toast');
+  el.innerHTML = html;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideToast, ms);
+}
+function hideToast() { $('toast').classList.remove('show'); }
+$('toast').addEventListener('click', hideToast);
 
 function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -458,26 +665,50 @@ function setTint(def) {
   const t = def?.tint || '#F1EEE8';
   document.documentElement.style.setProperty('--tint', t);
   document.querySelector('meta[name="theme-color"]').setAttribute('content', t);
-  const c = new THREE.Color(t);
-  // sculptural plaster hand stays distinct while taking a subtle whisper of the era's tone
-  clay.color.set(0xdad2c6).lerp(c, 0.35);
 }
 
 function onLanded() {
-  setTint(current);
+  // tally + probability trivia
+  stats.tosses++;
+  if (S.edge) stats.edges++;
+  else if (S.face) stats.tails++; else stats.heads++;
+  const side = S.edge ? 2 : S.face;
+  stats.streak = side === stats.streakSide ? stats.streak + 1 : 1;
+  stats.streakSide = side;
+  collected.add(current.id);
+  store.set('tot-seen', [...collected]);
+  updateDock();
+  if (S.edge) {
+    toast(`<b>It landed on its edge.</b> A coin does this about once in 6,000 tosses (Murray &amp; Teare, 1993). Few people ever see it.`, 10000);
+  } else if (stats.tosses >= 10 && !stats.diaconis) {
+    stats.diaconis = true;
+    toast(`<b>Ten tosses: ${stats.heads} heads, ${stats.tails} tails.</b> A real flipped coin isn't quite fair: it lands on the side it started on about 51% of the time (Diaconis, Stanford, 2007; confirmed by 350,757 flips in 2023).`, 11000);
+  } else if (stats.streak >= 4 && side < 2) {
+    toast(`<b>${stats.streak} ${side ? 'tails' : 'heads'} in a row.</b> The odds of that streak: 1 in ${(2 ** stats.streak).toLocaleString()}. The next toss is still 50/50.`);
+  }
+  store.set('tot-stats', stats);
   showCaption();
-  canvas.setAttribute('aria-label', `${current.title}, ${centuryLabel(current)}. Tap the coin to read about it.`);
+  showHint();
+  canvas.setAttribute('aria-label', `${current.title}, ${centuryLabel(current)}, ${faceWord()}. Tap the coin to read about it, or flick up to toss again.`);
   prepareNext();
 }
 
-const SECTION_TITLES = { era: 'The era', significance: 'Why it matters', howToRead: 'How to read it', inUse: 'In circulation' };
-
-function openDetail() {
+// ---------- detail ----------
+function openDetail(opts = {}) {
   const d = current;
+  S.detailFrom = opts.from || 'home';
+  if (history.state?.v !== 'detail') history.pushState({ v: 'detail' }, '');
+  const a = ANN[d.id] || {};
   $('d-deva').textContent = d.centuryDevanagari || '';
   $('d-label').textContent = centuryLabel(d);
   $('d-title').textContent = d.title;
   $('d-ruler').textContent = [d.ruler, d.reign].filter(Boolean).join(', ');
+  const g = a.glance || {};
+  const rows = [['Who', g.who || d.ruler], ['When', g.when || d.dateOfIssue], ['Why it matters', g.why]].filter(([, v]) => v);
+  $('d-glance').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(v)}</dd></div>`).join('');
+  const dyk = a.didYouKnow || '';
+  $('d-dyk').hidden = !dyk;
+  $('d-dyk-text').textContent = dyk;
   const specs = [
     ['Metal', d.metal],
     ['Issued', d.dateOfIssue],
@@ -485,144 +716,146 @@ function openDetail() {
     ['Weight', d.weightG ? `${d.weightG} g` : '—'],
   ];
   $('d-specs').innerHTML = specs.map(([k, v]) => `<div><dt>${k}</dt><dd>${escapeHtml(cap(v ?? '—'))}</dd></div>`).join('');
-  const p = d.paragraphs || {};
-  $('d-sections').innerHTML = Object.keys(SECTION_TITLES)
-    .filter((k) => p[k])
-    .map((k) => `<section><h3>${SECTION_TITLES[k]}</h3><p>${escapeHtml(p[k])}</p></section>`).join('');
-  $('d-faces').innerHTML = `${d.obverse ? `<b>Obverse.</b> ${escapeHtml(d.obverse)}<br>` : ''}${d.reverse ? `<b>Reverse.</b> ${escapeHtml(d.reverse)}` : ''}`;
+  $('d-collected').innerHTML = `<span>Collected ${collected.size} of 21</span><i>${COINS.map((c) => `<b class="${collected.has(c.id) ? 'on' : ''}${c === d ? ' now' : ''}"></b>`).join('')}</i>`;
   $('d-credit').textContent = d.credit || '';
+  S.dFace = opts.from === 'gallery' ? 0 : (S.edge ? 0 : S.face);
+  S.dYaw = S.dFace * Math.PI; S.dYawVel = 0;
+  S.intro = opts.from === 'gallery' ? 0 : 1;
+  if (opts.from === 'gallery') S.detailBlend = 1;
+  buildCallouts();
+  syncFaceToggle();
   $('detail-scroll').scrollTop = 0;
+  S.scrollPx = 0;
   $('detail').classList.add('open');
   $('detail').setAttribute('aria-hidden', 'false');
   document.body.classList.add('in-detail');
   hideCaption();
+  hideHint();
+  hideToast();
   S.mode = 'detail';
-  S.yawVel = 0.42;
   sound.tap();
   haptic(5);
 }
 function cap(s) { s = String(s); return s.charAt(0).toUpperCase() + s.slice(1); }
 
-function closeDetail() {
+function closeDetailUI() {
+  if (S.mode !== 'detail') return;
   $('detail').classList.remove('open');
   $('detail').setAttribute('aria-hidden', 'true');
   document.body.classList.remove('in-detail');
-  S.mode = 'presented';
-  S.yawVel = 0;
-  setTimeout(() => { if (S.mode === 'presented') showCaption(); }, 450);
-}
-$('detail-close').addEventListener('click', (e) => { e.stopPropagation(); closeDetail(); });
-window.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape' && S.mode === 'detail') closeDetail();
-  if ((e.key === ' ' || e.key === 'Enter') && (S.mode === 'rest' || S.mode === 'presented')) {
-    e.preventDefault();
-    toss();
+  S.calloutA = 0;
+  $('callouts').style.opacity = 0;
+  if (S.detailFrom === 'gallery') {
+    S.mode = 'gallery';
+    showGalleryUI();
+    return;
   }
+  S.mode = 'rest';
+  // return the coin to the hand showing whichever face the reader left up
+  if (!S.edge) S.face = S.dFace;
+  setTimeout(() => { if (S.mode === 'rest') { showCaption(); showHint(true); } }, 650);
+}
+$('detail-close').addEventListener('click', (e) => { e.stopPropagation(); history.back(); });
+
+// face toggle
+function syncFaceToggle() {
+  for (const b of $('face-toggle').children) b.setAttribute('aria-pressed', String(+b.dataset.face === S.dFace));
+}
+$('face-toggle').addEventListener('click', (e) => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  setDetailFace(+b.dataset.face);
 });
-
-// progress dots
-function buildProgress() {
-  $('progress').innerHTML = COINS.map((c) => `<i data-id="${c.id}"></i>`).join('');
-}
-function updateProgress() {
-  for (const i of $('progress').children) {
-    i.classList.toggle('seen', seen.has(i.dataset.id));
-    i.classList.toggle('now', current && i.dataset.id === current.id);
-  }
-}
-
-// mute
-$('mute-btn').addEventListener('click', (e) => {
-  e.stopPropagation();
-  sound.muted = !sound.muted;
-  $('mute-btn').setAttribute('aria-pressed', String(sound.muted));
-  $('mute-btn').setAttribute('aria-label', sound.muted ? 'Unmute sound' : 'Mute sound');
-  try { localStorage.setItem('tot-muted', sound.muted ? '1' : '0'); } catch { /* private mode */ }
-});
-try {
-  if (localStorage.getItem('tot-muted') === '1') {
-    sound.muted = true;
-    $('mute-btn').setAttribute('aria-pressed', 'true');
-  }
-} catch { /* ignore */ }
-
-// ---------- input ----------
-const ray = new THREE.Raycaster();
-const ndc = new THREE.Vector2();
-let down = null;
-
-function hit(obj, e) {
-  if (!obj) return false;
-  ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
-  ray.setFromCamera(ndc, camera);
-  return ray.intersectObject(obj, true).length > 0;
-}
-function inHandZone(e) {
-  const v = new THREE.Vector3(0, layout.restY + 0.55, 0).project(camera);
-  const yTop = ((1 - v.y) / 2) * window.innerHeight;
-  return e.clientY > yTop || hit(handGroup, e);
+function setDetailFace(face) {
+  if (face === S.dFace) return;
+  // turn the short way round to the other face
+  S.dFace = face;
+  const target = face * Math.PI;
+  S.dYaw = target + ((S.dYaw - target + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI;
+  S.dYawVel = face ? -2 : 2;
+  syncFaceToggle();
+  buildCallouts();
+  haptic(4);
 }
 
-function toss() {
-  sound.unlock();
-  if (S.mode === 'rest') startToss();
-  else if (S.mode === 'presented') returnToHand(() => startToss());
+// ---------- annotated coin ("read the coin") ----------
+let calloutItems = [];
+function buildCallouts() {
+  const pts = (ANN[current.id] || {})[S.dFace ? 'rev' : 'obv'] || [];
+  const box = $('callout-labels');
+  box.innerHTML = '';
+  $('callout-svg').innerHTML = '';
+  calloutItems = pts.map((p, i) => {
+    const el = document.createElement('div');
+    el.className = 'callout';
+    el.innerHTML = `<b>${escapeHtml(p.label)}</b>${p.note ? `<span>${escapeHtml(p.note)}</span>` : ''}`;
+    el.style.transitionDelay = `${0.06 * i}s`;
+    box.appendChild(el);
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+    const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+    dot.setAttribute('r', '2.6');
+    $('callout-svg').append(line, dot);
+    return { p, el, line, dot };
+  });
+  S.calloutA = 0;
 }
 
-canvas.addEventListener('pointerdown', (e) => {
-  sound.unlock();
-  down = { x: e.clientX, y: e.clientY, t: performance.now(), lastX: e.clientX, lastY: e.clientY, lastT: performance.now(), onCoin: false };
-  if ((S.mode === 'presented' || S.mode === 'detail') && hit(pivot, e)) {
-    down.onCoin = true;
-    S.dragging = true;
-    S.flipVel = 0; S.yawVel = 0;
-    canvas.setPointerCapture(e.pointerId);
+const _cv = new THREE.Vector3();
+function updateCallouts(dt) {
+  const settled = S.mode === 'detail' && S.detailBlend > 0.97 && !S.dragging && S.intro > 0.97 &&
+    Math.abs(S.dYaw - S.dFace * Math.PI) < 0.03;
+  S.calloutA += ((settled ? 1 : 0) - S.calloutA) * Math.min(1, dt * (settled ? 5 : 14));
+  const box = $('callouts');
+  box.style.opacity = S.calloutA.toFixed(3);
+  box.classList.toggle('on', settled);
+  if (!calloutItems.length || !coin || S.calloutA < 0.01) return;
+  pivot.updateMatrixWorld(true);
+  const half = (coin.userData.thickness || 0.06) / 2;
+  const W = window.innerWidth;
+  const c = toScreen(pivot.position.x, pivot.position.y, pivot.position.z);
+  const r = layout.heroR;
+  const pts = calloutItems.map((it) => {
+    const { x, y } = it.p;
+    if (S.dFace) _cv.set(0.5 - x, 0.5 - y, -half); else _cv.set(x - 0.5, 0.5 - y, half);
+    _cv.applyMatrix4(coin.matrixWorld).project(camera);
+    return { it, sx: ((_cv.x + 1) / 2) * window.innerWidth, sy: ((1 - _cv.y) / 2) * window.innerHeight };
+  });
+  // two columns of labels, either side of the coin, kept apart vertically inside 10px screen margins
+  const margin = 10;
+  for (const side of [-1, 1]) {
+    const lx = side < 0 ? c.x - r - 10 : c.x + r + 10;
+    const ex = side < 0 ? lx - 4 : lx + 4;
+    const gutter = Math.max(56, side < 0 ? ex - 5 - margin : W - margin - (ex + 5));
+    const col = pts.filter((q) => (side < 0 ? q.sx < c.x : q.sx >= c.x)).sort((a, b) => a.sy - b.sy);
+    // stack labels by their real height so notes never collide
+    let prevBottom = -1e9;
+    for (const q of col) q.it.el.style.width = `${gutter}px`;
+    for (const q of col) {
+      q.h = q.it.el.offsetHeight || 30;
+      q.ly = Math.max(q.sy, prevBottom + 8 + 8);
+      prevBottom = q.ly - 8 + q.h;
+    }
+    // pull the column back up if it ran too low (but never above the screen top area)
+    const last = col[col.length - 1];
+    const over = last ? last.ly - 8 + last.h - (c.y + r + 30) : 0;
+    if (over > 0) for (const q of col) q.ly -= over;
+    for (const q of col) {
+      q.it.line.setAttribute('points', `${q.sx.toFixed(1)},${q.sy.toFixed(1)} ${lx.toFixed(1)},${q.ly.toFixed(1)} ${ex.toFixed(1)},${q.ly.toFixed(1)}`);
+      q.it.dot.setAttribute('cx', q.sx.toFixed(1));
+      q.it.dot.setAttribute('cy', q.sy.toFixed(1));
+      const el = q.it.el;
+      el.style.width = `${gutter}px`;
+      el.style.textAlign = side < 0 ? 'right' : 'left';
+      el.style.transform = `translate(${(side < 0 ? margin : ex + 5).toFixed(1)}px, ${(q.ly - 8).toFixed(1)}px)`;
+    }
   }
-});
-canvas.addEventListener('pointermove', (e) => {
-  if (!down || !down.onCoin) return;
-  const now = performance.now();
-  const dx = e.clientX - down.lastX, dy = e.clientY - down.lastY;
-  const dts = Math.max(1, now - down.lastT) / 1000;
-  const k = 4.2 / window.innerWidth * 1.2;
-  S.yaw += dx * k * 1.6;
-  S.flip += dy * k * 1.6;
-  S.yawVel = (dx * k * 1.6) / dts;
-  S.flipVel = (dy * k * 1.6) / dts;
-  down.lastX = e.clientX; down.lastY = e.clientY; down.lastT = now;
-});
-canvas.addEventListener('pointerup', (e) => {
-  if (!down) return;
-  const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
-  const quick = performance.now() - down.t < 320;
-  const wasCoin = down.onCoin;
-  S.dragging = false;
-  // let a flick carry on, clamped
-  S.flipVel = THREE.MathUtils.clamp(S.flipVel, -28, 28);
-  S.yawVel = THREE.MathUtils.clamp(S.yawVel, -28, 28);
-  if (Math.abs(S.flipVel) > 6) haptic(6);
-  down = null;
-  if (moved < 8 && quick) {
-    if (wasCoin && S.mode === 'presented') openDetail();
-    else if (S.mode === 'detail') { /* taps on the coin in detail do nothing */ }
-    else if (S.mode === 'rest' || (S.mode === 'presented' && inHandZone(e))) toss();
-  }
-});
-canvas.addEventListener('pointercancel', () => { S.dragging = false; down = null; });
+}
 
-// Allow tapping the caption under the presented coin to open details
-$('caption').addEventListener('click', (e) => {
-  if (S.mode === 'presented') {
-    e.stopPropagation();
-    openDetail();
-  }
-});
-
-// Allow spinning the 3D coin horizontally in detail view without blocking vertical scroll
+// drag on the hero to turn the coin over
 let spDrag = null;
 $('detail-spacer').addEventListener('pointerdown', (e) => {
   if (S.mode !== 'detail') return;
-  spDrag = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastT: performance.now(), horiz: false };
+  spDrag = { x: e.clientX, y: e.clientY, lastX: e.clientX, lastT: performance.now(), horiz: false, t0: performance.now() };
 });
 $('detail-spacer').addEventListener('pointermove', (e) => {
   if (!spDrag || S.mode !== 'detail') return;
@@ -634,61 +867,327 @@ $('detail-spacer').addEventListener('pointermove', (e) => {
   if (spDrag.horiz) {
     const now = performance.now();
     const dts = Math.max(1, now - spDrag.lastT) / 1000;
-    const k = (4.2 / window.innerWidth) * 1.8;
-    S.yaw += dx * k;
-    S.yawVel = (dx * k) / dts;
+    const k = (Math.PI / (window.innerWidth * 0.55));
+    S.dYaw += dx * k;
+    S.dYawVel = (dx * k) / dts;
     spDrag.lastX = e.clientX;
     spDrag.lastT = now;
   }
 });
-const endSpDrag = () => {
+const endSpDrag = (e) => {
   if (spDrag?.horiz) {
     S.dragging = false;
-    S.yawVel = THREE.MathUtils.clamp(S.yawVel, -20, 20);
+    // carry the swipe: land on the face it is heading to
+    const proj = S.dYaw + THREE.MathUtils.clamp(S.dYawVel, -12, 12) * 0.12;
+    const k = Math.round(proj / Math.PI);
+    const face = ((k % 2) + 2) % 2;
+    const target = k * Math.PI;
+    S.dFace = face;
+    // keep yaw continuous but make the spring target this face
+    S.dYaw -= target - face * Math.PI;
+    syncFaceToggle();
+    buildCallouts();
+    haptic(4);
+  } else if (spDrag && e && Math.hypot(e.clientX - spDrag.x, e.clientY - spDrag.y) < 8 && performance.now() - spDrag.t0 < 300) {
+    // a tap on the coin flips it
+    const c = toScreen(pivot.position.x, pivot.position.y, pivot.position.z);
+    if (Math.hypot(e.clientX - c.x, e.clientY - c.y) < layout.heroR * 1.05) setDetailFace(1 - S.dFace);
   }
   spDrag = null;
 };
 $('detail-spacer').addEventListener('pointerup', endSpDrag);
-$('detail-spacer').addEventListener('pointercancel', endSpDrag);
+$('detail-spacer').addEventListener('pointercancel', () => endSpDrag());
+$('detail-scroll').addEventListener('scroll', () => { S.scrollPx = $('detail-scroll').scrollTop; }, { passive: true });
+
+// ---------- gallery ----------
+let galleryAt = 0;
+let home = null; // the coin in the hand when the gallery opened
+function buildGallery() {
+  $('gallery-grid').innerHTML = COINS.map((c, i) => `
+    <button class="g-cell" data-id="${c.id}" style="--i:${i}">
+      <img src="${BASE}thumbs/${c.id}_obv.webp" alt="" loading="lazy" decoding="async" />
+      <span class="g-cent">${escapeHtml(centuryLabel(c))}</span>
+      <span class="g-title">${escapeHtml(c.title)}</span>
+      ${collected.has(c.id) ? '<i class="g-got" aria-label="collected"></i>' : ''}
+    </button>`).join('');
+  $('gallery-count').textContent = `${collected.size} of 21 collected`;
+}
+function openGallery() {
+  if (S.mode !== 'rest' || S.detailBlend > 0.05) return;
+  history.pushState({ v: 'gallery' }, '');
+  home = { def: current, face: S.face, edge: S.edge };
+  buildGallery();
+  S.mode = 'gallery';
+  S.detailBlend = 0;
+  showGalleryUI();
+  hideCaption(); hideHint(); hideToast();
+  sound.tap();
+}
+function showGalleryUI() {
+  galleryAt = performance.now();
+  $('gallery').classList.add('open');
+  $('gallery').setAttribute('aria-hidden', 'false');
+  document.body.classList.add('in-gallery');
+}
+function hideGalleryUI() {
+  $('gallery').classList.remove('open');
+  $('gallery').setAttribute('aria-hidden', 'true');
+  document.body.classList.remove('in-gallery');
+}
+async function closeGalleryUI() {
+  if (S.mode !== 'gallery') return;
+  // put the coin that was in the hand back before the gallery fades away
+  if (home && current !== home.def) {
+    const built = await buildCoin(home.def);
+    attachCoin(built.group, built.ghosts, home.def);
+    setTint(home.def);
+  }
+  if (home) { S.face = home.face; S.edge = home.edge; }
+  S.detailBlend = 0;
+  S.mode = 'rest';
+  galleryAt = performance.now();
+  renderer.render(scene, camera);
+  hideGalleryUI();
+  setTimeout(() => { if (S.mode === 'rest') { showCaption(); } }, 450);
+  if (!shuffle && (!next || next.def !== pickNext(current))) prepareNext();
+}
+$('gallery-grid').addEventListener('click', async (e) => {
+  const b = e.target.closest('.g-cell');
+  if (!b) return;
+  const def = byId(b.dataset.id);
+  sound.tap();
+  if (def !== current) {
+    const built = await buildCoin(def);
+    attachCoin(built.group, built.ghosts, def);
+  }
+  setTint(def);
+  hideGalleryUI();
+  S.edge = false;
+  galleryAt = performance.now() + 1e9; // keep rendering
+  openDetail({ from: 'gallery' });
+});
+$('gallery-close').addEventListener('click', () => history.back());
+$('gallery-btn').addEventListener('click', (e) => { e.stopPropagation(); openGallery(); });
+
+// ---------- history: the back gesture closes views instead of leaving ----------
+history.replaceState({ v: 'home' }, '');
+window.addEventListener('popstate', (e) => {
+  const v = e.state?.v || 'home';
+  if (S.mode === 'detail' && v !== 'detail') closeDetailUI();
+  if (S.mode === 'gallery' && v === 'home') closeGalleryUI();
+});
+window.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && (S.mode === 'detail' || S.mode === 'gallery')) history.back();
+  if ((e.key === ' ' || e.key === 'Enter') && S.mode === 'rest' && document.activeElement === document.body) {
+    e.preventDefault();
+    toss();
+  }
+});
+
+// ---------- the century dock ----------
+let dockItems = [];
+function buildDock() {
+  const dock = $('dock');
+  if (!dock.children.length) {
+    dock.innerHTML = COINS.map((c) => `<span class="d-item" data-id="${c.id}"><img src="${BASE}thumbs/${c.id}_dock.webp" alt="" draggable="false" /></span>`).join('');
+    dockItems = [...dock.children];
+  }
+  const W = window.innerWidth;
+  const base = Math.max(9, Math.min(15, (Math.min(W, 520) - 64) / 21 - 3));
+  dock.style.setProperty('--d', `${base}px`);
+  layoutDock(null);
+  updateDock();
+}
+function updateDock() {
+  for (const el of dockItems) {
+    el.classList.toggle('seen', collected.has(el.dataset.id));
+    el.classList.toggle('now', !!current && el.dataset.id === current.id);
+  }
+}
+// macOS-Dock magnification under the finger
+function layoutDock(px) {
+  const base = parseFloat($('dock').style.getPropertyValue('--d')) || 12;
+  const gap = 3;
+  const pitch = base + gap;
+  const n = dockItems.length;
+  const rest = n * pitch - gap;
+  const scales = dockItems.map((_, i) => {
+    if (px == null) return 1;
+    const cx = i * pitch + base / 2 - rest / 2;
+    const d = (cx - px) / pitch;
+    return 1 + 1.55 * Math.exp(-(d * d) / 3.2);
+  });
+  const widths = scales.map((s) => base * s);
+  const total = widths.reduce((a, b) => a + b, 0) + gap * (n - 1);
+  // keep the item under the finger under the finger
+  let x = -total / 2;
+  if (px != null) {
+    const f = THREE.MathUtils.clamp((px + rest / 2) / rest, 0, 1);
+    x = px - f * total;
+  }
+  dockItems.forEach((el, i) => {
+    el.style.transform = `translateX(${(x + widths[i] / 2).toFixed(2)}px) scale(${scales[i].toFixed(3)})`;
+    x += widths[i] + gap;
+  });
+  return scales;
+}
+let dockDrag = null;
+function dockIndexAt(px) {
+  const base = parseFloat($('dock').style.getPropertyValue('--d')) || 12;
+  const pitch = base + 3;
+  const rest = dockItems.length * pitch - 3;
+  return THREE.MathUtils.clamp(Math.floor((px + rest / 2) / pitch), 0, dockItems.length - 1);
+}
+function dockMove(e) {
+  const r = $('dock').getBoundingClientRect();
+  const px = e.clientX - (r.left + r.width / 2);
+  layoutDock(px);
+  const i = dockIndexAt(px);
+  if (i !== dockDrag.i) {
+    dockDrag.i = i;
+    haptic(3);
+    const c = COINS[i];
+    $('dock-label').textContent = `${centuryLabel(c)} · ${c.title}`;
+    for (const [j, el] of dockItems.entries()) el.classList.toggle('hover', j === i);
+  }
+  $('dock-label').style.transform = `translateX(${THREE.MathUtils.clamp(px, -window.innerWidth / 2 + 90, window.innerWidth / 2 - 90)}px)`;
+}
+$('dock').addEventListener('pointerdown', (e) => {
+  if (S.mode !== 'rest') return;
+  sound.unlock();
+  dockDrag = { i: -1 };
+  $('dock').setPointerCapture(e.pointerId);
+  $('dock').classList.add('active');
+  $('dock-label').classList.add('show');
+  dockMove(e);
+});
+$('dock').addEventListener('pointermove', (e) => { if (dockDrag) dockMove(e); });
+const dockEnd = (commit) => {
+  if (!dockDrag) return;
+  const i = dockDrag.i;
+  dockDrag = null;
+  $('dock').classList.remove('active');
+  $('dock-label').classList.remove('show');
+  for (const el of dockItems) el.classList.remove('hover');
+  layoutDock(null);
+  if (commit && i >= 0 && COINS[i] !== current && S.mode === 'rest') {
+    // travel there: the hand tosses straight into that century
+    pendingToss = null;
+    prepareNext(COINS[i]).then((n) => { if (n) toss(1); });
+    hideCaption();
+  }
+};
+$('dock').addEventListener('pointerup', () => dockEnd(true));
+$('dock').addEventListener('pointercancel', () => dockEnd(false));
+
+// ---------- shuffle + mute ----------
+function syncShuffle() {
+  $('shuffle-btn').setAttribute('aria-pressed', String(shuffle));
+  $('shuffle-btn').setAttribute('aria-label', shuffle ? 'Shuffle on: random centuries' : 'Shuffle off: travelling back in time');
+}
+$('shuffle-btn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  shuffle = !shuffle;
+  shuffleBag = [];
+  store.set('tot-shuffle', shuffle);
+  syncShuffle();
+  haptic(5);
+  toast(shuffle ? '<b>Shuffle on.</b> Each toss lands in a random century.' : '<b>Shuffle off.</b> Each toss travels one century back in time.', 2600);
+  if (S.mode === 'rest') prepareNext();
+});
+syncShuffle();
+
+$('mute-btn').addEventListener('click', (e) => {
+  e.stopPropagation();
+  sound.muted = !sound.muted;
+  $('mute-btn').setAttribute('aria-pressed', String(sound.muted));
+  $('mute-btn').setAttribute('aria-label', sound.muted ? 'Unmute sound' : 'Mute sound');
+  store.set('tot-muted', sound.muted ? 1 : 0);
+});
+if (store.get('tot-muted', 0) === 1) {
+  sound.muted = true;
+  $('mute-btn').setAttribute('aria-pressed', 'true');
+}
+
+// ---------- input on the stage: flick up to toss, tap the coin to read ----------
+const ray = new THREE.Raycaster();
+const ndc = new THREE.Vector2();
+let down = null;
+
+function onCoin(e) {
+  if (!coin) return false;
+  ndc.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+  ray.setFromCamera(ndc, camera);
+  if (ray.intersectObject(coin, true).length) return true;
+  const c = toScreen(pivot.position.x, pivot.position.y, pivot.position.z);
+  const rpx = 0.5 / layout.wpp;
+  return Math.abs(e.clientX - c.x) < rpx * 0.95 && Math.abs(e.clientY - c.y) < rpx * 0.6;
+}
+function inHandZone(e) {
+  const v = toScreen(0, layout.restY + 0.4, 0);
+  return e.clientY > v.y;
+}
+
+canvas.addEventListener('pointerdown', (e) => {
+  sound.unlock();
+  if (S.mode !== 'rest') return;
+  down = { x: e.clientX, y: e.clientY, t: performance.now(), coin: onCoin(e), zone: inHandZone(e) };
+  canvas.setPointerCapture(e.pointerId);
+});
+canvas.addEventListener('pointerup', (e) => {
+  if (!down) return;
+  const d = down;
+  down = null;
+  if (S.mode !== 'rest') return;
+  const dx = e.clientX - d.x, dy = e.clientY - d.y;
+  const dt = Math.max(1, performance.now() - d.t);
+  const moved = Math.hypot(dx, dy);
+  if ((d.coin || d.zone) && dy < -26 && Math.abs(dy) > Math.abs(dx) * 0.8) {
+    // a flick: a faster flick throws a little higher
+    toss(0.92 + Math.min(0.2, (-dy / dt) * 0.08));
+  } else if (moved < 10 && dt < 450) {
+    if (d.coin) openDetail();
+    else if (d.zone) toss(1);
+  }
+});
+canvas.addEventListener('pointercancel', () => { down = null; });
+$('caption').addEventListener('click', (e) => {
+  if (S.mode === 'rest') { e.stopPropagation(); openDetail(); }
+});
 
 // ---------- boot ----------
 async function boot() {
-  buildProgress();
   fit();
   window.addEventListener('resize', fit);
-  const startDef = COINS.find((c) => c.start) || COINS[0];
-  const [first] = await Promise.all([createCoin(startDef, renderer), loadHand()]);
-  first.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  setCoin(first, startDef);
-  seen.add(startDef.id);
-  updateProgress();
+  const startDef = COINS.find((c) => c.start) || COINS[COINS.length - 1];
+  const [first] = await Promise.all([buildCoin(startDef), loadHand()]);
+  attachCoin(first.group, first.ghosts, startDef);
+  collected.add(startDef.id);
+  store.set('tot-seen', [...collected]);
   setTint(startDef);
   fit();
   S.mode = 'rest';
-  prepareNext();
-  renderer.compile(scene, camera);
+  try { await renderer.compileAsync(scene, camera); } catch { /* ignore */ }
   requestAnimationFrame(() => $('loader').classList.add('done'));
-  frame();
+  requestAnimationFrame(frame);
+  await prepareNext();
+  setTimeout(() => { showCaption(); showHint(); }, 500);
 }
 boot();
 
-async function showCoin(id, mode = 'presented', face = 0) {
-  const def = COINS.find((c) => c.id === id);
-  if (!def) return;
-  const g = await createCoin(def, renderer);
-  g.traverse((o) => { if (o.isMesh) o.castShadow = true; });
-  setCoin(g, def);
-  seen.add(def.id);
-  updateProgress();
-  setTint(def);
-  S.mode = mode;
-  S.flip = 0; S.flipVel = 0;
-  S.yaw = face ? Math.PI : 0; S.yawVel = 0;
-  S.detailBlend = mode === 'detail' ? 1 : 0;
-  $('hint').classList.toggle('gone', mode !== 'rest');
-  if (mode === 'presented') showCaption(); else hideCaption();
-  if (mode === 'detail') openDetail();
-}
-
 // debug hooks for automated visual checks
-window.__tot = { S, COINS, toss, openDetail, closeDetail, showCoin, get current() { return current; } };
+async function showCoin(id, mode = 'rest', face = 0) {
+  const def = byId(id);
+  if (!def) return;
+  const built = await buildCoin(def);
+  attachCoin(built.group, built.ghosts, def);
+  setTint(def);
+  S.face = face; S.edge = false;
+  S.mode = 'rest';
+  S.detailBlend = 0;
+  if (mode === 'detail') { openDetail(); S.detailBlend = 1; S.dFace = face; S.dYaw = face * Math.PI; buildCallouts(); syncFaceToggle(); }
+  else showCaption();
+  next = null;
+  prepareNext();
+}
+window.__tot = { S, COINS, toss, openDetail, showCoin, openGallery, layout, get current() { return current; }, get next() { return next; } };

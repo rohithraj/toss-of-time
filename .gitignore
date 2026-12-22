@@ -12,6 +12,9 @@ dist
 dist-ssr
 *.local
 tools/sources/
+tools/hand_mh/src/
+tools/hand_mh/build/
+tools/hand_mh/archive/
 
 # Editor directories and files
 .vscode/*

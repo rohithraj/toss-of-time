@@ -1,0 +1,1290 @@
+{
+  "01": {
+    "glance": {
+      "who": "Vima Kadphises, Kushan emperor",
+      "when": "c. 95–127 CE; associated with Mathura",
+      "why": "Among India's first substantial gold coinages, on a near-Roman standard"
+    },
+    "didYouKnow": "The Rabatak inscription, found in Afghanistan in 1993, names Vima Kadphises as Kanishka's father, clarifying the Kushan royal line.",
+    "obv": [
+      {
+        "x": 0.44,
+        "y": 0.33,
+        "label": "Royal portrait",
+        "note": "the king, helmeted and bearded"
+      },
+      {
+        "x": 0.74,
+        "y": 0.22,
+        "label": "Greek legend: BASILEUS",
+        "note": "king; the titles run around the rim"
+      },
+      {
+        "x": 0.14,
+        "y": 0.45,
+        "label": "Legend continues at left"
+      },
+      {
+        "x": 0.48,
+        "y": 0.8,
+        "label": "Base of the bust",
+        "note": "rising from rocks or clouds, as on related types"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.6,
+        "y": 0.2,
+        "label": "Head of the deity"
+      },
+      {
+        "x": 0.45,
+        "y": 0.55,
+        "label": "Club resting on ground",
+        "note": "attribute of Hercules"
+      },
+      {
+        "x": 0.33,
+        "y": 0.52,
+        "label": "Symbol in left field",
+        "note": "the Kushan tamgha"
+      },
+      {
+        "x": 0.16,
+        "y": 0.4,
+        "label": "Kharoshthi inscription",
+        "note": "royal titles in an Indian script"
+      },
+      {
+        "x": 0.86,
+        "y": 0.45,
+        "label": "Legend continues at right"
+      }
+    ]
+  },
+  "02": {
+    "glance": {
+      "who": "Kanishka I, greatest of the Kushan emperors",
+      "when": "c. 130 CE; Gandhara",
+      "why": "Bactrian legends and a many-faith pantheon of gods"
+    },
+    "didYouKnow": "Kanishka's coins carry one of the earliest certain images of the Buddha, labelled BODDO in Greek letters.",
+    "obv": [
+      {
+        "x": 0.45,
+        "y": 0.22,
+        "label": "Bearded king, standing"
+      },
+      {
+        "x": 0.71,
+        "y": 0.45,
+        "label": "Spear held upright"
+      },
+      {
+        "x": 0.22,
+        "y": 0.58,
+        "label": "Small fire altar",
+        "note": "the king sacrifices over it"
+      },
+      {
+        "x": 0.08,
+        "y": 0.4,
+        "label": "Bactrian legend",
+        "note": "shaonanoshao Kanishki Koshano: king of kings"
+      },
+      {
+        "x": 0.39,
+        "y": 0.8,
+        "label": "Booted legs"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.5,
+        "y": 0.14,
+        "label": "Haloed head of Oesho"
+      },
+      {
+        "x": 0.3,
+        "y": 0.22,
+        "label": "Upper arms raised",
+        "note": "the god has four arms"
+      },
+      {
+        "x": 0.2,
+        "y": 0.6,
+        "label": "Tamgha in left field",
+        "note": "dynastic symbol of the Kushans"
+      },
+      {
+        "x": 0.9,
+        "y": 0.48,
+        "label": "Legend OHÞO",
+        "note": "the god's name in Bactrian"
+      },
+      {
+        "x": 0.5,
+        "y": 0.93,
+        "label": "Dotted border"
+      }
+    ]
+  },
+  "03": {
+    "glance": {
+      "who": "Rudrasimha I, Western Kshatrapa ruler, son of Rudradaman I",
+      "when": "c. 178–197 CE, dated in the Saka era",
+      "why": "Among the earliest coins anywhere to carry a date"
+    },
+    "didYouKnow": "The Saka era, which dates these coins from 78 CE, is still the basis of India's official national calendar.",
+    "obv": [
+      {
+        "x": 0.45,
+        "y": 0.45,
+        "label": "Ruler's head, facing right"
+      },
+      {
+        "x": 0.35,
+        "y": 0.18,
+        "label": "Satrapal cap"
+      },
+      {
+        "x": 0.15,
+        "y": 0.5,
+        "label": "Diadem ribbons, behind head"
+      },
+      {
+        "x": 0.72,
+        "y": 0.3,
+        "label": "Traces of Greek legend",
+        "note": "by now largely decorative"
+      },
+      {
+        "x": 0.22,
+        "y": 0.82,
+        "label": "Date area, off-flan",
+        "note": "Brahmi date numerals not legible here"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.47,
+        "y": 0.56,
+        "label": "Three-arched hill",
+        "note": "the chaitya"
+      },
+      {
+        "x": 0.42,
+        "y": 0.44,
+        "label": "Crescent moon"
+      },
+      {
+        "x": 0.61,
+        "y": 0.5,
+        "label": "Sun or star"
+      },
+      {
+        "x": 0.47,
+        "y": 0.67,
+        "label": "Wavy river line"
+      },
+      {
+        "x": 0.45,
+        "y": 0.83,
+        "label": "Brahmi legend",
+        "note": "names Rudrasimha, son of Rudradaman"
+      }
+    ]
+  },
+  "04": {
+    "glance": {
+      "who": "Samudragupta, second great Gupta emperor",
+      "when": "c. 335–375 CE",
+      "why": "The king shown as a musician, not a warrior"
+    },
+    "didYouKnow": "The Allahabad pillar praising Samudragupta's music was originally an Ashokan pillar, inscribed again some six centuries later.",
+    "obv": [
+      {
+        "x": 0.46,
+        "y": 0.12,
+        "label": "King's head"
+      },
+      {
+        "x": 0.5,
+        "y": 0.5,
+        "label": "Veena across his lap",
+        "note": "a stringed instrument"
+      },
+      {
+        "x": 0.18,
+        "y": 0.15,
+        "label": "Brahmi legend",
+        "note": "Maharajadhiraja Sri Samudraguptah"
+      },
+      {
+        "x": 0.4,
+        "y": 0.82,
+        "label": "High-backed couch",
+        "note": "its legs and base"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.38,
+        "y": 0.13,
+        "label": "Goddess's head",
+        "note": "usually identified as Lakshmi"
+      },
+      {
+        "x": 0.12,
+        "y": 0.45,
+        "label": "Fillet held at left"
+      },
+      {
+        "x": 0.42,
+        "y": 0.78,
+        "label": "Wicker stool"
+      },
+      {
+        "x": 0.83,
+        "y": 0.45,
+        "label": "Brahmi legend",
+        "note": "Samudraguptah"
+      }
+    ]
+  },
+  "05": {
+    "glance": {
+      "who": "Kumaragupta I, Gupta emperor, titled Mahendraditya",
+      "when": "c. 415–455 CE",
+      "why": "A rare design among his many coin types"
+    },
+    "didYouKnow": "The Bayana hoard, found in Rajasthan in 1946, held over 1,800 Gupta gold coins, hundreds of them Kumaragupta's.",
+    "obv": [
+      {
+        "x": 0.5,
+        "y": 0.15,
+        "label": "King riding the elephant"
+      },
+      {
+        "x": 0.72,
+        "y": 0.18,
+        "label": "Parasol held behind",
+        "note": "a sign of royal rank"
+      },
+      {
+        "x": 0.12,
+        "y": 0.5,
+        "label": "Elephant's trunk and head"
+      },
+      {
+        "x": 0.55,
+        "y": 0.5,
+        "label": "Elephant's body"
+      },
+      {
+        "x": 0.5,
+        "y": 0.78,
+        "label": "Legs; legend off-flan"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.5,
+        "y": 0.12,
+        "label": "Haloed head of Lakshmi"
+      },
+      {
+        "x": 0.5,
+        "y": 0.5,
+        "label": "Goddess standing facing"
+      },
+      {
+        "x": 0.24,
+        "y": 0.45,
+        "label": "Lotus plant in hand"
+      },
+      {
+        "x": 0.86,
+        "y": 0.5,
+        "label": "Brahmi legend",
+        "note": "Sri Mahendragajah"
+      },
+      {
+        "x": 0.08,
+        "y": 0.55,
+        "label": "Dotted border"
+      }
+    ]
+  },
+  "06": {
+    "glance": {
+      "who": "Toramana, ruler of the Alchon Huns",
+      "when": "c. 490–515 CE",
+      "why": "A Central Asian conqueror at the close of the Gupta age"
+    },
+    "didYouKnow": "Toramana's son Mihirakula is remembered as a cruel king in Kalhana's Rajatarangini, the twelfth-century chronicle of Kashmir.",
+    "obv": [
+      {
+        "x": 0.45,
+        "y": 0.18,
+        "label": "Crown"
+      },
+      {
+        "x": 0.62,
+        "y": 0.38,
+        "label": "Bust facing right"
+      },
+      {
+        "x": 0.15,
+        "y": 0.45,
+        "label": "Parasol behind, with fillets",
+        "note": "a sign of sovereignty"
+      },
+      {
+        "x": 0.88,
+        "y": 0.4,
+        "label": "Trident before the bust"
+      },
+      {
+        "x": 0.3,
+        "y": 0.1,
+        "label": "Brahmi legend",
+        "note": "Jayatu Toramana: may Toramana be victorious"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.5,
+        "y": 0.12,
+        "label": "Flames"
+      },
+      {
+        "x": 0.5,
+        "y": 0.45,
+        "label": "Fire altar"
+      },
+      {
+        "x": 0.2,
+        "y": 0.5,
+        "label": "Attendant at left"
+      },
+      {
+        "x": 0.8,
+        "y": 0.5,
+        "label": "Attendant at right"
+      },
+      {
+        "x": 0.5,
+        "y": 0.82,
+        "label": "Altar base",
+        "note": "Sasanian design, stylised"
+      }
+    ]
+  },
+  "07": {
+    "glance": {
+      "who": "Narasimhavarman I (Mamalla), Pallava king of Kanchipuram",
+      "when": "c. 630–668 CE",
+      "why": "Lion emblem of a southern dynasty, in rare silver"
+    },
+    "didYouKnow": "Mamallapuram, the port city famed for its rock-cut monuments, is named after Narasimhavarman I's title, Mamalla.",
+    "obv": [
+      {
+        "x": 0.33,
+        "y": 0.3,
+        "label": "Lion's head"
+      },
+      {
+        "x": 0.55,
+        "y": 0.45,
+        "label": "Lion's body",
+        "note": "the Pallava emblem"
+      },
+      {
+        "x": 0.62,
+        "y": 0.25,
+        "label": "Curled tail"
+      },
+      {
+        "x": 0.22,
+        "y": 0.54,
+        "label": "Small ring motif",
+        "note": "meaning uncertain"
+      },
+      {
+        "x": 0.65,
+        "y": 0.82,
+        "label": "Pellet border"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.62,
+        "y": 0.35,
+        "label": "Worn central device",
+        "note": "motif unclear on this specimen"
+      },
+      {
+        "x": 0.15,
+        "y": 0.42,
+        "label": "Pellet border"
+      },
+      {
+        "x": 0.45,
+        "y": 0.55,
+        "label": "Linear ornament"
+      },
+      {
+        "x": 0.5,
+        "y": 0.82,
+        "label": "Weakly struck",
+        "note": "any legend is illegible"
+      }
+    ]
+  },
+  "08": {
+    "glance": {
+      "who": "Unknown local king of Sind",
+      "when": "Mid-7th to early 8th century CE",
+      "why": "A Persian design dissolving into pattern"
+    },
+    "didYouKnow": "Peroz I, the Sasanian king whose drachms inspired this line of coins, died fighting the Hephthalite Huns in 484 CE.",
+    "obv": [
+      {
+        "x": 0.53,
+        "y": 0.12,
+        "label": "Head, reduced to a ring"
+      },
+      {
+        "x": 0.45,
+        "y": 0.42,
+        "label": "Stylised bust"
+      },
+      {
+        "x": 0.8,
+        "y": 0.3,
+        "label": "Brahmi letters",
+        "note": "perhaps a name or title"
+      },
+      {
+        "x": 0.07,
+        "y": 0.45,
+        "label": "Dotted border"
+      },
+      {
+        "x": 0.42,
+        "y": 0.82,
+        "label": "Lower pellets"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.45,
+        "y": 0.15,
+        "label": "Flames, fan-like"
+      },
+      {
+        "x": 0.45,
+        "y": 0.35,
+        "label": "Altar top"
+      },
+      {
+        "x": 0.5,
+        "y": 0.6,
+        "label": "Altar shaft"
+      },
+      {
+        "x": 0.15,
+        "y": 0.55,
+        "label": "Attendant at left"
+      },
+      {
+        "x": 0.83,
+        "y": 0.55,
+        "label": "Attendant at right"
+      }
+    ]
+  },
+  "09": {
+    "glance": {
+      "who": "Mihira Bhoja, Gurjara-Pratihara emperor of Kannauj",
+      "when": "c. 836–885 CE",
+      "why": "Vishnu's boar incarnation as an image of kingship"
+    },
+    "didYouKnow": "The word dramma, used for these coins in inscriptions, descends from the Greek drachma.",
+    "obv": [
+      {
+        "x": 0.5,
+        "y": 0.17,
+        "label": "Boar head of Varaha"
+      },
+      {
+        "x": 0.38,
+        "y": 0.5,
+        "label": "Human body, heroic stance"
+      },
+      {
+        "x": 0.3,
+        "y": 0.75,
+        "label": "Striding legs"
+      },
+      {
+        "x": 0.7,
+        "y": 0.24,
+        "label": "Pellet",
+        "note": "one of the field symbols"
+      },
+      {
+        "x": 0.75,
+        "y": 0.7,
+        "label": "Scroll or wheel motif"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.5,
+        "y": 0.33,
+        "label": "Srimad Adi-",
+        "note": "first line, in Nagari"
+      },
+      {
+        "x": 0.5,
+        "y": 0.48,
+        "label": "-varaha",
+        "note": "the illustrious primeval boar"
+      },
+      {
+        "x": 0.5,
+        "y": 0.7,
+        "label": "Altar trace with pellets",
+        "note": "shown schematically here"
+      }
+    ]
+  },
+  "10": {
+    "glance": {
+      "who": "Spalapati Deva, Hindu Shahi ruler of Kabul",
+      "when": "c. 900–1000 CE per ANS; dating disputed",
+      "why": "A design copied for centuries across northern India"
+    },
+    "didYouKnow": "The bull and horseman design outlived the Shahis by well over a century, on Ghurid, Rajput and early Sultanate coins.",
+    "obv": [
+      {
+        "x": 0.5,
+        "y": 0.13,
+        "label": "Sharada legend",
+        "note": "Sri Spalapati Deva; worn"
+      },
+      {
+        "x": 0.52,
+        "y": 0.48,
+        "label": "Recumbent bull, worn"
+      },
+      {
+        "x": 0.72,
+        "y": 0.5,
+        "label": "Bull's hindquarters"
+      },
+      {
+        "x": 0.5,
+        "y": 0.8,
+        "label": "Lower motif",
+        "note": "probably folded legs; worn"
+      },
+      {
+        "x": 0.33,
+        "y": 0.43,
+        "label": "Dark patina spot"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.5,
+        "y": 0.2,
+        "label": "Rider, upper body"
+      },
+      {
+        "x": 0.42,
+        "y": 0.5,
+        "label": "Horse's body"
+      },
+      {
+        "x": 0.84,
+        "y": 0.45,
+        "label": "Right field, worn",
+        "note": "detail lost to wear"
+      },
+      {
+        "x": 0.42,
+        "y": 0.78,
+        "label": "Horse's legs"
+      },
+      {
+        "x": 0.08,
+        "y": 0.3,
+        "label": "Green corrosion"
+      }
+    ]
+  },
+  "11": {
+    "glance": {
+      "who": "Chola king; catalogued as Rajaraja I, possibly Rajendra I",
+      "when": "c. 985–1044 CE",
+      "why": "Conquest in miniature: the Chola tiger over the Pandya fish"
+    },
+    "didYouKnow": "Rajaraja I's Brihadisvara temple at Thanjavur, completed around 1010, is part of a UNESCO World Heritage Site.",
+    "obv": [
+      {
+        "x": 0.38,
+        "y": 0.28,
+        "label": "Seated tiger",
+        "note": "the Chola emblem"
+      },
+      {
+        "x": 0.66,
+        "y": 0.25,
+        "label": "Two fish",
+        "note": "emblem of the Pandyas"
+      },
+      {
+        "x": 0.4,
+        "y": 0.08,
+        "label": "Small ornament above",
+        "note": "perhaps the parasol finial"
+      },
+      {
+        "x": 0.88,
+        "y": 0.32,
+        "label": "Lamp"
+      },
+      {
+        "x": 0.48,
+        "y": 0.6,
+        "label": "Legend",
+        "note": "commonly read Gangaikonda Cholah"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.3,
+        "y": 0.28,
+        "label": "Seated tiger"
+      },
+      {
+        "x": 0.64,
+        "y": 0.25,
+        "label": "Two fish"
+      },
+      {
+        "x": 0.45,
+        "y": 0.12,
+        "label": "Parasol handle"
+      },
+      {
+        "x": 0.5,
+        "y": 0.6,
+        "label": "Legend, repeated"
+      },
+      {
+        "x": 0.45,
+        "y": 0.86,
+        "label": "Lower line, partly off-flan"
+      }
+    ]
+  },
+  "12": {
+    "glance": {
+      "who": "Mu'izz al-Din Muhammad bin Sam (Muhammad of Ghor)",
+      "when": "c. 1194–1206 CE",
+      "why": "A conqueror keeping the defeated king's goddess on his gold"
+    },
+    "didYouKnow": "Muhammad of Ghor lost to Prithviraj Chauhan at the first battle of Tarain in 1191, then won there a year later.",
+    "obv": [
+      {
+        "x": 0.48,
+        "y": 0.2,
+        "label": "Lakshmi's head"
+      },
+      {
+        "x": 0.47,
+        "y": 0.43,
+        "label": "Body, rendered as pellets"
+      },
+      {
+        "x": 0.2,
+        "y": 0.45,
+        "label": "Arm at left"
+      },
+      {
+        "x": 0.47,
+        "y": 0.63,
+        "label": "Seat or lotus ring"
+      },
+      {
+        "x": 0.4,
+        "y": 0.86,
+        "label": "Pellet border"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.5,
+        "y": 0.13,
+        "label": "Line 1, partly off-flan"
+      },
+      {
+        "x": 0.5,
+        "y": 0.47,
+        "label": "Nagari legend, line 2",
+        "note": "commonly read Sri Mahamada Vini Sama"
+      },
+      {
+        "x": 0.5,
+        "y": 0.82,
+        "label": "Line 3"
+      },
+      {
+        "x": 0.15,
+        "y": 0.45,
+        "label": "Letter at left edge"
+      }
+    ]
+  },
+  "13": {
+    "glance": {
+      "who": "Shams al-Din Iltutmish, sultan of Delhi",
+      "when": "c. 1210–1235 CE",
+      "why": "Established the silver tanka, a forerunner of the rupee"
+    },
+    "didYouKnow": "Iltutmish completed the Qutb Minar in Delhi, adding storeys to the tower begun by Qutb al-Din Aibak.",
+    "obv": [
+      {
+        "x": 0.55,
+        "y": 0.25,
+        "label": "La ilaha illa Allah",
+        "note": "there is no god but God"
+      },
+      {
+        "x": 0.55,
+        "y": 0.48,
+        "label": "Muhammad rasul Allah",
+        "note": "Muhammad is the messenger of God"
+      },
+      {
+        "x": 0.3,
+        "y": 0.7,
+        "label": "Lower lines"
+      },
+      {
+        "x": 0.15,
+        "y": 0.25,
+        "label": "Circular frame line"
+      },
+      {
+        "x": 0.5,
+        "y": 0.06,
+        "label": "Dotted border"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.6,
+        "y": 0.15,
+        "label": "Al-sultan al-a'zam",
+        "note": "the great sultan"
+      },
+      {
+        "x": 0.5,
+        "y": 0.33,
+        "label": "Shams al-dunya wa'l-din",
+        "note": "sun of the world and faith"
+      },
+      {
+        "x": 0.5,
+        "y": 0.62,
+        "label": "Further titles",
+        "note": "including Iltutmish's name"
+      },
+      {
+        "x": 0.88,
+        "y": 0.5,
+        "label": "Square frame"
+      },
+      {
+        "x": 0.15,
+        "y": 0.75,
+        "label": "Marginal ornament"
+      }
+    ]
+  },
+  "14": {
+    "glance": {
+      "who": "Muhammad bin Tughluq, sultan of Delhi",
+      "when": "1329–1332 CE",
+      "why": "An early experiment in money backed only by royal command"
+    },
+    "didYouKnow": "Barani wrote that heaps of the redeemed tokens lay like mountains at Tughluqabad for years afterwards.",
+    "obv": [
+      {
+        "x": 0.5,
+        "y": 0.45,
+        "label": "Central inscription, worn"
+      },
+      {
+        "x": 0.5,
+        "y": 0.13,
+        "label": "Marginal legend, illegible"
+      },
+      {
+        "x": 0.18,
+        "y": 0.55,
+        "label": "Circular frame"
+      },
+      {
+        "x": 0.88,
+        "y": 0.62,
+        "label": "Rim"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.5,
+        "y": 0.45,
+        "label": "Inscription, largely illegible"
+      },
+      {
+        "x": 0.55,
+        "y": 0.15,
+        "label": "Upper line"
+      },
+      {
+        "x": 0.5,
+        "y": 0.8,
+        "label": "Lower field, worn"
+      },
+      {
+        "x": 0.18,
+        "y": 0.6,
+        "label": "Corroded base-metal surface"
+      }
+    ]
+  },
+  "15": {
+    "glance": {
+      "who": "Deva Raya I, Vijayanagara emperor",
+      "when": "1406–1422 CE",
+      "why": "The varaha, or pagoda, a trusted gold coin of the south"
+    },
+    "didYouKnow": "Abdur Razzaq, a Persian envoy who visited in the 1440s, described Vijayanagara's bazaars as heaped with jewels.",
+    "obv": [
+      {
+        "x": 0.48,
+        "y": 0.3,
+        "label": "Divine pair, stylised",
+        "note": "Shiva and Parvati seated, per catalogue"
+      },
+      {
+        "x": 0.15,
+        "y": 0.27,
+        "label": "Attribute in raised hand",
+        "note": "possibly the antelope or drum"
+      },
+      {
+        "x": 0.47,
+        "y": 0.64,
+        "label": "Seat, with pellet"
+      },
+      {
+        "x": 0.45,
+        "y": 0.87,
+        "label": "Base, partly off-flan"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.5,
+        "y": 0.27,
+        "label": "Sri Pra-",
+        "note": "first line"
+      },
+      {
+        "x": 0.5,
+        "y": 0.5,
+        "label": "-tapa De-"
+      },
+      {
+        "x": 0.5,
+        "y": 0.7,
+        "label": "-varaya",
+        "note": "the illustrious, glorious Deva Raya"
+      },
+      {
+        "x": 0.15,
+        "y": 0.4,
+        "label": "Plain field"
+      }
+    ]
+  },
+  "16": {
+    "glance": {
+      "who": "Sher Shah Suri, Afghan ruler of the Sur Empire",
+      "when": "1540–1545 CE",
+      "why": "The first rupiya, direct ancestor of the modern rupee"
+    },
+    "didYouKnow": "Humayun, whom Sher Shah drove from India, recovered his throne in 1555, a decade after Sher Shah's death.",
+    "obv": [
+      {
+        "x": 0.45,
+        "y": 0.3,
+        "label": "Sultan's titles in square",
+        "note": "naming Sher Shah Sultan"
+      },
+      {
+        "x": 0.35,
+        "y": 0.62,
+        "label": "Khallada Allahu mulkahu",
+        "note": "may God perpetuate his kingdom"
+      },
+      {
+        "x": 0.5,
+        "y": 0.79,
+        "label": "Devanagari in margin",
+        "note": "Sri Sera Sahi"
+      },
+      {
+        "x": 0.9,
+        "y": 0.45,
+        "label": "Arabic marginal legend"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.58,
+        "y": 0.2,
+        "label": "Kalima in square",
+        "note": "declaration of faith"
+      },
+      {
+        "x": 0.55,
+        "y": 0.5,
+        "label": "Second line of Kalima"
+      },
+      {
+        "x": 0.2,
+        "y": 0.55,
+        "label": "Square frame"
+      },
+      {
+        "x": 0.92,
+        "y": 0.45,
+        "label": "Margin: caliphs' names"
+      },
+      {
+        "x": 0.5,
+        "y": 0.88,
+        "label": "Lower margin"
+      }
+    ]
+  },
+  "17": {
+    "glance": {
+      "who": "Jahangir, Mughal emperor",
+      "when": "1624 CE (AH 1033); Agra mint",
+      "why": "A zodiac sign in place of the month's name"
+    },
+    "didYouKnow": "Jahangir's wife Nur Jahan also had coins struck in her name, an honour unique among Mughal empresses.",
+    "obv": [
+      {
+        "x": 0.48,
+        "y": 0.36,
+        "label": "Sun disc",
+        "note": "rising behind the lion's back"
+      },
+      {
+        "x": 0.45,
+        "y": 0.13,
+        "label": "Sun's rays"
+      },
+      {
+        "x": 0.78,
+        "y": 0.4,
+        "label": "Lion's head"
+      },
+      {
+        "x": 0.4,
+        "y": 0.52,
+        "label": "Lion's body, walking right"
+      },
+      {
+        "x": 0.45,
+        "y": 0.78,
+        "label": "Rays below the lion"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.5,
+        "y": 0.2,
+        "label": "Persian couplet, top line"
+      },
+      {
+        "x": 0.5,
+        "y": 0.45,
+        "label": "Middle line"
+      },
+      {
+        "x": 0.5,
+        "y": 0.68,
+        "label": "Lower line"
+      },
+      {
+        "x": 0.5,
+        "y": 0.88,
+        "label": "Mint and date area",
+        "note": "Agra, AH 1033"
+      }
+    ]
+  },
+  "18": {
+    "glance": {
+      "who": "Tipu Sultan, ruler of Mysore",
+      "when": "1782–1799 CE; Patan (Srirangapatna) mint",
+      "why": "Heavy copper that announced Mysore's independence"
+    },
+    "didYouKnow": "Tipu's iron-cased rockets impressed the British and influenced William Congreve's later military rockets.",
+    "obv": [
+      {
+        "x": 0.75,
+        "y": 0.25,
+        "label": "Raised trunk"
+      },
+      {
+        "x": 0.38,
+        "y": 0.07,
+        "label": "Banner with star"
+      },
+      {
+        "x": 0.3,
+        "y": 0.3,
+        "label": "Persian word above",
+        "note": "probably Mauludi, Tipu's dating era"
+      },
+      {
+        "x": 0.25,
+        "y": 0.52,
+        "label": "Caparison on elephant"
+      },
+      {
+        "x": 0.4,
+        "y": 0.8,
+        "label": "Elephant's legs"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.55,
+        "y": 0.15,
+        "label": "Persian legend, top"
+      },
+      {
+        "x": 0.45,
+        "y": 0.5,
+        "label": "Middle line",
+        "note": "probably the mint name, Patan"
+      },
+      {
+        "x": 0.62,
+        "y": 0.75,
+        "label": "Dar al-saltanat",
+        "note": "seat of the sultanate"
+      },
+      {
+        "x": 0.85,
+        "y": 0.25,
+        "label": "Ornamental pellets"
+      },
+      {
+        "x": 0.08,
+        "y": 0.55,
+        "label": "Beaded border"
+      }
+    ]
+  },
+  "19": {
+    "glance": {
+      "who": "East India Company, in the name of William IV",
+      "when": "Dated 1835; struck 1835–1840",
+      "why": "India's first uniform coinage under the Coinage Act of 1835"
+    },
+    "didYouKnow": "The legend reads WILLIAM IIII rather than IV, following the four-stroke numeral then common on British coins.",
+    "obv": [
+      {
+        "x": 0.08,
+        "y": 0.55,
+        "label": "WILLIAM"
+      },
+      {
+        "x": 0.75,
+        "y": 0.15,
+        "label": "IIII"
+      },
+      {
+        "x": 0.9,
+        "y": 0.7,
+        "label": "KING."
+      },
+      {
+        "x": 0.55,
+        "y": 0.4,
+        "label": "Bust facing right",
+        "note": "the king, bare-headed"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.5,
+        "y": 0.1,
+        "label": "EAST INDIA COMPANY"
+      },
+      {
+        "x": 0.5,
+        "y": 0.4,
+        "label": "ONE RUPEE"
+      },
+      {
+        "x": 0.5,
+        "y": 0.6,
+        "label": "Value in Persian",
+        "note": "yak rupiya"
+      },
+      {
+        "x": 0.2,
+        "y": 0.4,
+        "label": "Laurel wreath"
+      },
+      {
+        "x": 0.5,
+        "y": 0.92,
+        "label": "Date: 1835"
+      }
+    ]
+  },
+  "20": {
+    "glance": {
+      "who": "Government of the Republic of India",
+      "when": "Issued 15 August 1950",
+      "why": "The first coins of independent, republican India"
+    },
+    "didYouKnow": "Before decimalisation in 1957, this rupee was worth sixteen annas, or sixty-four pice.",
+    "obv": [
+      {
+        "x": 0.5,
+        "y": 0.45,
+        "label": "Lion Capital of Ashoka",
+        "note": "national emblem from Sarnath"
+      },
+      {
+        "x": 0.3,
+        "y": 0.15,
+        "label": "GOVERNMENT OF INDIA"
+      },
+      {
+        "x": 0.49,
+        "y": 0.83,
+        "label": "Diamond mint mark",
+        "note": "Bombay mint"
+      },
+      {
+        "x": 0.9,
+        "y": 0.62,
+        "label": "Dotted inner border"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.5,
+        "y": 0.3,
+        "label": "एक रुपया",
+        "note": "ek rupaya: one rupee"
+      },
+      {
+        "x": 0.5,
+        "y": 0.48,
+        "label": "Numeral 1"
+      },
+      {
+        "x": 0.27,
+        "y": 0.5,
+        "label": "Ears of corn",
+        "note": "replaced the earlier tiger"
+      },
+      {
+        "x": 0.5,
+        "y": 0.68,
+        "label": "RUPEE and date 1950"
+      }
+    ]
+  },
+  "21": {
+    "glance": {
+      "who": "Government of India, struck by India's government mints",
+      "when": "Series introduced 2019",
+      "why": "Made friendly to visually impaired users, and carries the ₹ sign"
+    },
+    "didYouKnow": "The ₹ sign, adopted in 2010, was designed by D. Udaya Kumar, then a postgraduate student at IIT Bombay.",
+    "obv": [
+      {
+        "x": 0.5,
+        "y": 0.45,
+        "label": "Lion Capitol of Ashoka"
+      },
+      {
+        "x": 0.08,
+        "y": 0.5,
+        "label": "भारत",
+        "note": "Bharat"
+      },
+      {
+        "x": 0.9,
+        "y": 0.5,
+        "label": "INDIA"
+      },
+      {
+        "x": 0.5,
+        "y": 0.78,
+        "label": "सत्यमेव जयते",
+        "note": "truth alone triumphs"
+      }
+    ],
+    "rev": [
+      {
+        "x": 0.57,
+        "y": 0.3,
+        "label": "Rupee sign ₹"
+      },
+      {
+        "x": 0.57,
+        "y": 0.52,
+        "label": "Numeral 1"
+      },
+      {
+        "x": 0.3,
+        "y": 0.5,
+        "label": "Grain stalk",
+        "note": "the series' motif"
+      },
+      {
+        "x": 0.57,
+        "y": 0.73,
+        "label": "Year: 2019",
+        "note": "dot below is the Noida mint mark"
+      },
+      {
+        "x": 0.55,
+        "y": 0.12,
+        "label": "एक रुपया",
+        "note": "ek rupaya"
+      }
+    ]
+  }
+}

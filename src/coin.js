@@ -267,3 +267,40 @@ export function disposeCoin(group) {
     }
   });
 }
+
+/**
+ * Translucent copies of a coin that share its geometry. Drawn at slightly
+ * earlier moments of the spin they read as motion blur, like a camera shutter.
+ */
+export function makeGhosts(group, n = 3) {
+  const ghosts = [];
+  for (let k = 0; k < n; k++) {
+    const g = new THREE.Group();
+    for (const m of group.children) {
+      const mat = m.material.clone();
+      mat.transparent = true;
+      mat.depthWrite = false;
+      mat.opacity = 0;
+      const gm = new THREE.Mesh(m.geometry, mat);
+      gm.renderOrder = 2 + k;
+      g.add(gm);
+    }
+    g.visible = false;
+    ghosts.push(g);
+  }
+  return ghosts;
+}
+
+export function disposeGhosts(ghosts) {
+  for (const g of ghosts) g.traverse((o) => { if (o.isMesh) o.material.dispose(); });
+}
+
+/** Every texture a coin uses, so it can be uploaded to the GPU before it is first seen. */
+export function coinTextures(group) {
+  const out = new Set();
+  group.traverse((o) => {
+    if (!o.isMesh) return;
+    for (const k of ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap']) if (o.material[k]) out.add(o.material[k]);
+  });
+  return [...out];
+}

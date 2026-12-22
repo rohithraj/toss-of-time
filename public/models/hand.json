@@ -1,14 +1,14 @@
 {
   "thumb": {
     "pivot": [
-      -0.2884483254849153,
-      -1.8280126673215253,
-      -0.029747535460917462
+      -0.8372210151291851,
+      -0.48815993901159,
+      -0.31378057909543816
     ],
     "flickAxis": [
-      0.20769730856437973,
-      -0.32314652076323214,
-      0.9232757736092347
+      0.0038029571425615685,
+      -0.65464893673206,
+      0.7559234796939139
     ],
     "flickAngle": 0.6,
     "note": "axis in thumb-local space (= root space orientation); positive angle lifts the tip"
@@ -20,10 +20,10 @@
       0.0
     ],
     "quaternion": [
-      -0.25881904510252063,
+      -0.49999999999999994,
       0.0,
       0.0,
-      0.9659258262890683
+      0.8660254037844387
     ],
     "note": "coin local +Z is the face normal"
   },
@@ -32,7 +32,8 @@
     "thickness": 0.06
   },
   "triangles": {
-    "hand": 56000,
-    "thumb": 15999
-  }
+    "hand": 57056,
+    "thumb": 0
+  },
+  "rig": "single skinned mesh 'hand'; joints handRig (root) + thumb (pivot at the thumb MCP joint)"
 }
