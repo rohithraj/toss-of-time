@@ -107,7 +107,7 @@ function fit() {
   layout.halfH = d * t;
   layout.halfW = layout.halfH * camera.aspect;
   layout.wpp = (2 * layout.halfH) / h;
-  layout.restY = -layout.halfH + 1.32;
+  layout.restY = -layout.halfH + 1.08;
   // detail hero: coin ~42% of the width (capped), leaving gutters for the callouts
   const safeT = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--safe-t-px')) || 0;
   const r = Math.min(w * 0.21, 148, h * 0.165);
@@ -207,6 +207,11 @@ float mf(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a *
   }`);
 };
 
+const HAND_SCALE = 1.38;
+// Coin bottom sits at h = -0.03 along coin normal n = (0, sin 60°, cos 60°).
+// Scaling `hand` around [0,0,0] moves contact to -0.03 * HAND_SCALE; shifting along +n restores flush contact.
+const HAND_CONTACT_SHIFT = 0.03 * (HAND_SCALE - 1);
+
 async function loadHand() {
   try {
     const gltf = await new GLTFLoader().loadAsync(`${BASE}models/hand.glb`);
@@ -231,6 +236,8 @@ async function loadHand() {
       restLocal.quaternion.fromArray(handInfo.coinRest.quaternion);
     }
     if (thumb) thumb.userData.base = thumb.quaternion.clone();
+    hand.scale.setScalar(HAND_SCALE);
+    hand.position.set(0, HAND_CONTACT_SHIFT * 0.8660254, HAND_CONTACT_SHIFT * 0.5);
     handGroup.add(hand);
     placeHand();
   } catch (e) {
@@ -241,7 +248,7 @@ async function loadHand() {
 }
 
 const handBase = new THREE.Vector3();
-function placeHand() { handBase.set(0.05, layout.restY, 0.25); }
+function placeHand() { handBase.set(0.0, layout.restY, 0.25); }
 
 // ---------- math helpers ----------
 const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0), Z = new THREE.Vector3(0, 0, 1);
@@ -693,7 +700,7 @@ function updateHint() {
   $('hint-next').textContent = `${centuryLabel(next.def)}`;
 }
 function showHint() {
-  if (!sessionTosses || S.mode !== 'rest') return;
+  if (sessionTosses !== 1 || S.mode !== 'rest') { hideHint(); return; }
   updateHint();
   $('hint').classList.add('show');
 }
@@ -778,7 +785,12 @@ function openDetail(opts = {}) {
   $('d-title').innerHTML = fmtText(d.title);
   $('d-ruler').textContent = [d.ruler, d.reign].filter(Boolean).join(', ');
   const g = a.glance || {};
-  const rows = [['Who', g.who || d.ruler], ['When', g.when || d.dateOfIssue], ['Why it matters', g.why]].filter(([, v]) => v);
+  const rows = [
+    ['Who', g.who || d.ruler],
+    ['When', g.when || d.dateOfIssue],
+    ['Why it matters', g.why],
+    ['What it bought', g.bought],
+  ].filter(([, v]) => v);
   $('d-glance').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${fmtText(v)}</dd></div>`).join('');
   const dyk = a.didYouKnow || '';
   $('d-dyk').hidden = !dyk;
@@ -1347,4 +1359,5 @@ window.__tot = {
   stepFrame(dt = 1 / 30) { tick(dt); },
   get current() { return current; },
   get next() { return next; },
+  get sessionTosses() { return sessionTosses; },
 };
