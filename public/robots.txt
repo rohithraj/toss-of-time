@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://rohithraj.github.io/toss-of-time/sitemap.xml

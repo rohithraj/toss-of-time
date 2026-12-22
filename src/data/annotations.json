@@ -131,67 +131,59 @@
   },
   "03": {
     "glance": {
-      "who": "Rudrasimha I, Western Kshatrapa ruler, son of Rudradaman I",
-      "when": "c. 178–197 CE, dated in the Saka era",
-      "why": "Among the earliest coins anywhere to carry a date"
+      "who": "Mahakshatrapa Rudrasena II, Western Kshatrapa ruler",
+      "when": "Dated 261 CE (Śaka era year 183)",
+      "why": "Part of India's earliest systematically dated silver coin series"
     },
-    "didYouKnow": "The Saka era, which dates these coins from 78 CE, is still the basis of India's official national calendar.",
+    "didYouKnow": "The Śaka calendar stamped on these 3rd-century coins (starting 78 CE) is still India's official national civil calendar today.",
     "obv": [
       {
-        "x": 0.45,
-        "y": 0.45,
-        "label": "Ruler's head, facing right"
+        "x": 0.42,
+        "y": 0.24,
+        "label": "Close-fitting satrap cap",
+        "note": "signature Western Kshatrapa royal headgear"
       },
       {
-        "x": 0.35,
-        "y": 0.18,
-        "label": "Satrapal cap"
+        "x": 0.62,
+        "y": 0.48,
+        "label": "Profile portrait",
+        "note": "heir to earlier Indo-Greek coin portraiture"
       },
       {
-        "x": 0.15,
-        "y": 0.5,
-        "label": "Diadem ribbons, behind head"
+        "x": 0.57,
+        "y": 0.65,
+        "label": "Moustache and ear-ornament"
       },
       {
-        "x": 0.72,
-        "y": 0.3,
-        "label": "Traces of Greek legend",
-        "note": "by now largely decorative"
-      },
-      {
-        "x": 0.22,
-        "y": 0.82,
-        "label": "Date area, off the edge",
-        "note": "Brahmi date numerals not legible here"
+        "x": 0.18,
+        "y": 0.56,
+        "label": "Śaka date area",
+        "note": "year 183 (261 CE) behind the head"
       }
     ],
     "rev": [
       {
-        "x": 0.47,
-        "y": 0.56,
+        "x": 0.51,
+        "y": 0.52,
         "label": "Three-arched hill",
-        "note": "the chaitya"
+        "note": "chaitya emblem above a wavy river"
       },
       {
-        "x": 0.42,
+        "x": 0.49,
+        "y": 0.36,
+        "label": "Crescent moon",
+        "note": "paired with sun pellets at right"
+      },
+      {
+        "x": 0.63,
         "y": 0.44,
-        "label": "Crescent moon"
+        "label": "Cluster of sun pellets"
       },
       {
-        "x": 0.61,
-        "y": 0.5,
-        "label": "Sun or star"
-      },
-      {
-        "x": 0.47,
-        "y": 0.67,
-        "label": "Wavy river line"
-      },
-      {
-        "x": 0.45,
-        "y": 0.83,
+        "x": 0.72,
+        "y": 0.68,
         "label": "Brahmi legend",
-        "note": "names Rudrasimha, son of Rudradaman"
+        "note": "names Mahakshatrapa Rudrasena II"
       }
     ]
   },
@@ -229,8 +221,8 @@
     ],
     "rev": [
       {
-        "x": 0.38,
-        "y": 0.13,
+        "x": 0.5,
+        "y": 0.16,
         "label": "Goddess's head",
         "note": "usually identified as Lakshmi"
       },
@@ -383,62 +375,57 @@
   },
   "07": {
     "glance": {
-      "who": "Narasimhavarman I (Mamalla), Pallava king of Kanchipuram",
-      "when": "c. 630–668 CE",
-      "why": "Lion emblem of a southern dynasty, in rare silver"
+      "who": "Chalukyas of Badami, rulers of the 7th-century Deccan",
+      "when": "c. 597–757 CE (era of Pulakeshin II)",
+      "why": "Origin of South India's legendary 'varaha' gold coin"
     },
-    "didYouKnow": "Mamallapuram, the port city famed for its rock-cut monuments, is named after Narasimhavarman I's title, Mamalla.",
+    "didYouKnow": "The Chalukya boar emblem (Varaha) became so iconic that South Indian gold coins were called 'varahas' for the next 1,200 years.",
     "obv": [
       {
-        "x": 0.33,
-        "y": 0.3,
-        "label": "Lion's head"
+        "x": 0.48,
+        "y": 0.44,
+        "label": "Royal Varaha (boar)",
+        "note": "dynastic emblem of the Badami Chalukyas"
       },
       {
-        "x": 0.55,
-        "y": 0.45,
-        "label": "Lion's body",
-        "note": "the Pallava emblem"
-      },
-      {
-        "x": 0.62,
-        "y": 0.25,
-        "label": "Curled tail"
+        "x": 0.34,
+        "y": 0.24,
+        "label": "Sun and crescent",
+        "note": "auspicious royal symbols above the boar"
       },
       {
         "x": 0.22,
-        "y": 0.54,
-        "label": "Small ring motif",
-        "note": "meaning uncertain"
+        "y": 0.56,
+        "label": "Emblems before boar"
       },
       {
-        "x": 0.65,
-        "y": 0.82,
-        "label": "Pellet border"
+        "x": 0.5,
+        "y": 0.78,
+        "label": "Ornamental lotus base"
       }
     ],
     "rev": [
       {
-        "x": 0.62,
-        "y": 0.35,
-        "label": "Worn central device",
-        "note": "motif unclear on this specimen"
-      },
-      {
-        "x": 0.15,
-        "y": 0.42,
-        "label": "Pellet border"
-      },
-      {
-        "x": 0.45,
-        "y": 0.55,
-        "label": "Linear ornament"
+        "x": 0.5,
+        "y": 0.16,
+        "label": "Temple finial (kalasha)",
+        "note": "crown of the tiered temple roof"
       },
       {
         "x": 0.5,
-        "y": 0.82,
-        "label": "Weakly struck",
-        "note": "any legend is illegible"
+        "y": 0.42,
+        "label": "Stepped shikhara tiers",
+        "note": "echoing Badami and Pattadakal stone temples"
+      },
+      {
+        "x": 0.5,
+        "y": 0.76,
+        "label": "Pillared sanctum base"
+      },
+      {
+        "x": 0.8,
+        "y": 0.48,
+        "label": "Flanking beaded border"
       }
     ]
   },
@@ -452,8 +439,9 @@
     "obv": [
       {
         "x": 0.53,
-        "y": 0.12,
-        "label": "Head, reduced to a ring"
+        "y": 0.14,
+        "label": "Winged crown with crescent",
+        "note": "derived from Sasanian royal headgear"
       },
       {
         "x": 0.45,
@@ -529,10 +517,9 @@
         "label": "Striding legs"
       },
       {
-        "x": 0.7,
-        "y": 0.24,
-        "label": "Pellet",
-        "note": "one of the field symbols"
+        "x": 0.74,
+        "y": 0.32,
+        "label": "Pellet and border dots"
       },
       {
         "x": 0.75,
@@ -628,8 +615,8 @@
   },
   "11": {
     "glance": {
-      "who": "Chola king; catalogued as Rajaraja I, possibly Rajendra I",
-      "when": "c. 985–1044 CE",
+      "who": "Rajendra I (Gangaikonda Chola), Chola emperor",
+      "when": "c. 1014–1044 CE",
       "why": "Conquest in miniature: the Chola tiger over the Pandya fish"
     },
     "didYouKnow": "Rajaraja I's Brihadisvara temple at Thanjavur, completed around 1010, is part of a UNESCO World Heritage Site.",
@@ -647,14 +634,14 @@
         "note": "emblem of the Pandyas"
       },
       {
-        "x": 0.4,
-        "y": 0.08,
+        "x": 0.46,
+        "y": 0.16,
         "label": "Small ornament above",
         "note": "perhaps the parasol finial"
       },
       {
-        "x": 0.88,
-        "y": 0.32,
+        "x": 0.84,
+        "y": 0.34,
         "label": "Lamp"
       },
       {
@@ -753,7 +740,7 @@
   "13": {
     "glance": {
       "who": "Shams al-Din Iltutmish, sultan of Delhi",
-      "when": "c. 1210–1235 CE",
+      "when": "c. 1229–1236 CE",
       "why": "Established the silver tanka, a forerunner of the rupee"
     },
     "didYouKnow": "Iltutmish completed the Qutb Minar in Delhi, adding storeys to the tower begun by Qutb al-Din Aibak.",
@@ -771,9 +758,10 @@
         "note": "Muhammad is the messenger of God"
       },
       {
-        "x": 0.3,
-        "y": 0.7,
-        "label": "Lower lines"
+        "x": 0.45,
+        "y": 0.72,
+        "label": "Caliph al-Mustansir billah",
+        "note": "Abbasid caliph who invested Iltutmish in 1229"
       },
       {
         "x": 0.15,
@@ -788,10 +776,10 @@
     ],
     "rev": [
       {
-        "x": 0.6,
-        "y": 0.15,
-        "label": "Al-sultan al-a'zam",
-        "note": "the great sultan"
+        "x": 0.5,
+        "y": 0.25,
+        "label": "Al-sultan al-mu'azzam",
+        "note": "the exalted sultan"
       },
       {
         "x": 0.5,
@@ -1064,10 +1052,10 @@
         "label": "Banner with star"
       },
       {
-        "x": 0.3,
-        "y": 0.3,
-        "label": "Persian word above",
-        "note": "probably Mauludi, Tipu's dating era"
+        "x": 0.58,
+        "y": 0.2,
+        "label": "Mauludi date legend",
+        "note": "Tipu's solar calendar dated from the Prophet's birth"
       },
       {
         "x": 0.25,
@@ -1082,21 +1070,22 @@
     ],
     "rev": [
       {
-        "x": 0.55,
-        "y": 0.15,
-        "label": "Persian legend, top"
+        "x": 0.5,
+        "y": 0.26,
+        "label": "Mushtari (Jupiter)",
+        "note": "Tipu's astronomical name for the double paisa"
       },
       {
-        "x": 0.45,
+        "x": 0.5,
         "y": 0.5,
-        "label": "Middle line",
-        "note": "probably the mint name, Patan"
+        "label": "Zarb Patan",
+        "note": "struck at Srirangapatna mint"
       },
       {
-        "x": 0.62,
-        "y": 0.75,
-        "label": "Dar al-saltanat",
-        "note": "seat of the sultanate"
+        "x": 0.5,
+        "y": 0.74,
+        "label": "Dar al-Saltanat",
+        "note": "abode of the sultanate"
       },
       {
         "x": 0.85,
@@ -1189,12 +1178,6 @@
         "label": "GOVERNMENT OF INDIA"
       },
       {
-        "x": 0.49,
-        "y": 0.83,
-        "label": "Diamond mint mark",
-        "note": "Bombay mint"
-      },
-      {
         "x": 0.9,
         "y": 0.62,
         "label": "Dotted inner border"
@@ -1222,6 +1205,12 @@
         "x": 0.5,
         "y": 0.68,
         "label": "RUPEE and date 1950"
+      },
+      {
+        "x": 0.5,
+        "y": 0.77,
+        "label": "Bombay mint mark",
+        "note": "diamond below 1950"
       }
     ]
   },
@@ -1277,7 +1266,7 @@
         "x": 0.57,
         "y": 0.73,
         "label": "Year: 2019",
-        "note": "dot below is the Noida mint mark"
+        "note": "diamond below is the Mumbai mint mark"
       },
       {
         "x": 0.55,

@@ -25,6 +25,7 @@
 
 html, body {
   height: 100%;
+  height: 100dvh;
   overflow: hidden;
   overscroll-behavior: none;
   -webkit-tap-highlight-color: transparent;
@@ -787,11 +788,27 @@ body.pre-toss .hint { opacity: 0 !important; pointer-events: none !important; }
   z-index: 50;
   transition: opacity 0.9s var(--ease), visibility 0.9s;
 }
+.loader-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+}
+.loader-title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 14px;
+  letter-spacing: 0.36em;
+  text-transform: uppercase;
+  padding-left: 0.36em;
+  color: var(--ink);
+  opacity: 0.82;
+}
 .loader span {
-  width: 26px; height: 26px;
+  width: 24px; height: 24px;
   border-radius: 50%;
   border: 1px solid rgba(0, 0, 0, 0.08);
-  border-top-color: rgba(0, 0, 0, 0.45);
+  border-top-color: rgba(168, 128, 48, 0.7);
   animation: spin 1s linear infinite;
 }
 .loader.done { opacity: 0; visibility: hidden; }

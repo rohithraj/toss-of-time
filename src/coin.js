@@ -5,7 +5,7 @@ import * as THREE from 'three';
  * shape of a hand-struck coin) and texture sets generated from museum photos.
  *
  * Local frame: obverse faces +Z, reverse faces -Z, coin diameter = 1 unit.
- * Flipping about the local X axis shows the reverse upright.
+ * Flipping about the local Y axis (medal alignment) shows the reverse upright.
  */
 
 const loader = new THREE.TextureLoader();

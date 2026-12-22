@@ -14,11 +14,11 @@ export const AVAILABLE = [
 const CREDITS = {
   '01': 'Relief derived from Cleveland Museum of Art, 1999.225 (CC0).',
   '02': 'Relief derived from The Metropolitan Museum of Art, 99.35.3886 / 39385 (CC0).',
-  '03': 'Relief derived from Wikimedia Commons (CC BY-SA 3.0).',
+  '03': 'Relief derived from Classical Numismatic Group via Wikimedia Commons (CC BY-SA 3.0).',
   '04': 'Relief derived from Classical Numismatic Group via Wikimedia Commons (CC BY-SA 3.0).',
   '05': 'Relief derived from Classical Numismatic Group via Wikimedia Commons (CC BY-SA 3.0).',
   '06': 'Relief derived from Classical Numismatic Group via Wikimedia Commons (CC BY-SA 3.0).',
-  '07': 'Relief derived from Wikimedia Commons (CC BY 2.0).',
+  '07': 'Relief derived from Classical Numismatic Group via Wikimedia Commons (CC BY-SA 3.0).',
   '08': 'Relief derived from Classical Numismatic Group via Wikimedia Commons (CC BY-SA 3.0).',
   '09': 'Obverse derived from Wikimedia Commons (CC BY-SA 3.0); reverse legend reconstructed from numismatic catalogues.',
   '10': 'Relief derived from American Numismatic Society, 1978.51.101 (Public domain).',

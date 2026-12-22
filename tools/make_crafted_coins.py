@@ -229,8 +229,6 @@ def svg_20_obv(emblem_b64):
       <text fill="#fff" font-family="FreeSerif, Georgia, serif" font-weight="700" font-size="60" letter-spacing="10">
         <textPath href="#topArc" startOffset="50%" text-anchor="middle">GOVERNMENT OF INDIA</textPath>
       </text>
-      <!-- small ornamental diamond at bottom -->
-      <polygon points="512,840 524,854 512,868 500,854" fill="#fff"/>
     </svg>"""
 
 
@@ -262,7 +260,7 @@ def corn_ear_svg(mirror=False):
 
 
 def svg_20_rev():
-    # 1950 Republic One Rupee Reverse: numeral 1 between two ears of corn, एक रुपया above, RUPEE 1950 below
+    # 1950 Republic One Rupee Reverse: numeral 1 between two ears of corn, एक रुपया above, RUPEE 1950 + Bombay diamond below
     dots = []
     for i in range(110):
         a = (i / 110.0) * 2 * math.pi
@@ -274,8 +272,8 @@ def svg_20_rev():
       {''.join(dots)}
       {corn_ear_svg(False)}
       {corn_ear_svg(True)}
-      <!-- tie knot at bottom of wreath -->
-      <circle cx="512" cy="792" r="14" fill="#fff"/>
+      <!-- Bombay diamond mint mark below 1950 -->
+      <polygon points="512,776 527,793 512,810 497,793" fill="#fff"/>
       <!-- एक रुपया above -->
       <text x="512" y="330" text-anchor="middle" fill="#fff" font-family="TiroDeva, FreeSerif, serif" font-size="68" font-weight="600">एक रुपया</text>
       <!-- bold numeral 1 -->

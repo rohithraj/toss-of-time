@@ -24,28 +24,48 @@ const SWAP_FX = ['real', 'glint', 'ripple'].includes(params.get('swap')) ? param
 const FORCE_EDGE = params.get('edge') === '1';
 const BASE = import.meta.env.BASE_URL;
 
-// ---------- persistence ----------
+// ---------- persistence (sanitized against malformed localStorage) ----------
 const store = {
   get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
-const stats = Object.assign({ tosses: 0, heads: 0, tails: 0, edges: 0, streak: 0, streakSide: -1, diaconis: false }, store.get('tot-stats', {}));
-const collected = new Set(store.get('tot-seen', []));
+const validIds = new Set(COINS.map((c) => c.id));
+const rawStats = store.get('tot-stats', null);
+const num = (v, fb = 0) => (Number.isFinite(Number(v)) ? Number(v) : fb);
+const stats = {
+  tosses: Math.max(0, num(rawStats?.tosses)),
+  heads: Math.max(0, num(rawStats?.heads)),
+  tails: Math.max(0, num(rawStats?.tails)),
+  edges: Math.max(0, num(rawStats?.edges)),
+  streak: Math.max(0, num(rawStats?.streak)),
+  streakSide: num(rawStats?.streakSide, -1),
+  diaconis: !!rawStats?.diaconis,
+};
+const rawSeen = store.get('tot-seen', []);
+const collected = new Set(Array.isArray(rawSeen) ? rawSeen.filter((id) => validIds.has(id)) : []);
 let shuffle = !!store.get('tot-shuffle', false);
 
-// ---------- renderer / scene ----------
-const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowQ, alpha: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(lowQ ? 1 : Math.min(window.devicePixelRatio, 2.5));
+// ---------- renderer / scene (adaptive for all phones & browsers) ----------
+const lowMem = (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 2;
+const isPhone = window.innerWidth < 768;
+const renderer = new THREE.WebGLRenderer({ canvas, antialias: !lowQ && !lowMem, alpha: true, powerPreference: 'high-performance' });
+renderer.setPixelRatio(lowQ ? 1 : Math.min(window.devicePixelRatio || 1, lowMem ? 1.5 : 2));
 renderer.setClearColor(0x000000, 0);
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.05;
-renderer.shadowMap.enabled = !lowQ;
+renderer.shadowMap.enabled = !lowQ && !lowMem;
 renderer.shadowMap.type = THREE.PCFShadowMap;
+
+canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); contextLost = true; }, false);
+canvas.addEventListener('webglcontextrestored', () => { contextLost = false; lastT = 0; renderer.render(scene, camera); }, false);
 
 const scene = new THREE.Scene();
 const pmrem = new THREE.PMREMGenerator(renderer);
-scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.035).texture;
+const envScene = new RoomEnvironment();
+scene.environment = pmrem.fromScene(envScene, 0.035).texture;
+envScene.dispose();
+pmrem.dispose();
 scene.environmentIntensity = 0.95;
 
 const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
@@ -53,7 +73,8 @@ const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 100);
 const key = new THREE.DirectionalLight(0xfff6ea, 1.55);
 key.position.set(-2.4, 4.2, 4.0);
 key.castShadow = true;
-key.shadow.mapSize.set(2048, 2048);
+const shadowRes = isPhone || lowMem ? 1024 : 2048;
+key.shadow.mapSize.set(shadowRes, shadowRes);
 key.shadow.camera.left = -2.5; key.shadow.camera.right = 2.5;
 key.shadow.camera.top = 2.5; key.shadow.camera.bottom = -4.5;
 key.shadow.camera.near = 0.5; key.shadow.camera.far = 14;
@@ -481,11 +502,10 @@ function updateFx(dt) {
 }
 
 // ---------- per-frame ----------
-let lastT = 0, elapsed = 0;
-function frame(now) {
-  requestAnimationFrame(frame);
-  const dtRaw = Math.min((now - (lastT || now)) / 1000, 1 / 20);
-  lastT = now;
+let lastT = 0, elapsed = 0, contextLost = false, slowFrames = 0, steppedDown = false, manualLoop = false;
+document.addEventListener('visibilitychange', () => { if (!document.hidden) lastT = 0; });
+
+function tick(dtRaw) {
   elapsed += dtRaw;
   const steps = 4;
   for (let i = 0; i < steps; i++) step(dtRaw / steps);
@@ -493,9 +513,29 @@ function frame(now) {
   updateFx(dtRaw);
   updateGhosts(dtRaw);
   if (S.mode === 'detail' || S.detailBlend > 0.01) updateCallouts(dtRaw);
-  // the gallery covers everything; stop drawing once it has faded in
   if (S.mode === 'gallery' && performance.now() - galleryAt > 700) return;
   renderer.render(scene, camera);
+}
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (manualLoop || document.hidden || contextLost) return;
+  const deltaMs = lastT ? now - lastT : 16.67;
+  const dtRaw = Math.min(deltaMs / 1000, 1 / 20);
+  lastT = now;
+  // Adaptive safeguard: if a weak mobile GPU stays under ~30fps, lower DPR & shadow cost automatically
+  if (!lowQ && !steppedDown && S.mode === 'flight') {
+    if (deltaMs > 34) {
+      if (++slowFrames >= 18) {
+        steppedDown = true;
+        renderer.setPixelRatio(Math.min(renderer.getPixelRatio(), 1.25));
+        renderer.shadowMap.enabled = false;
+      }
+    } else {
+      slowFrames = Math.max(0, slowFrames - 1);
+    }
+  }
+  tick(dtRaw);
 }
 
 const curPos = new THREE.Vector3(), curQuat = new THREE.Quaternion();
@@ -1274,13 +1314,14 @@ async function boot() {
     document.body.classList.add('ready');
   });
   requestAnimationFrame(frame);
-  await prepareNext();
   if (deepView) {
     S.deepDetail = true;
     S.detailBlend = 1;
     openDetail({ replace: true });
+    prepareNext();
   } else {
-    setTimeout(() => { showCaption(); showHint(); }, 450);
+    setTimeout(() => { showCaption(); showHint(); }, 420);
+    prepareNext();
   }
 }
 boot();
@@ -1300,4 +1341,10 @@ async function showCoin(id, mode = 'rest', face = 0) {
   next = null;
   prepareNext();
 }
-window.__tot = { S, COINS, toss, openDetail, showCoin, openGallery, layout, get current() { return current; }, get next() { return next; } };
+window.__tot = {
+  S, COINS, toss, openDetail, showCoin, openGallery, prepareNext, setDetailFace, layout,
+  setManual(v) { manualLoop = !!v; lastT = 0; },
+  stepFrame(dt = 1 / 30) { tick(dt); },
+  get current() { return current; },
+  get next() { return next; },
+};
