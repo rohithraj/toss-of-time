@@ -121,9 +121,13 @@ function fit() {
     halo.style.top = `${layout.heroCy}px`;
     halo.style.width = halo.style.height = `${Math.round(r * 2.5)}px`;
   }
-  // caption sits above the coin resting in the hand
-  const v = toScreen(0, layout.restY + 0.62, 0);
-  $('caption').style.top = `${v.y}px`;
+  // Place coin info at the optical center between the 21-coin dock and the coin's top rim
+  const dockBottom = $('dock').getBoundingClientRect().bottom || 130;
+  const coinTop = toScreen(0, layout.restY + 0.34, 0.25).y;
+  const span = Math.max(160, coinTop - dockBottom);
+  $('caption').style.top = `${Math.round(dockBottom + span * 0.56)}px`;
+  const epi = $('epigraph');
+  if (epi) epi.style.top = `${Math.round(dockBottom + Math.max(14, span * 0.11))}px`;
   if (hand) placeHand();
   buildDock();
 }
@@ -364,7 +368,7 @@ function launch() {
   const edge = FORCE_EDGE || Math.random() < 1 / 6000;
   const face = Math.random() < 0.5 ? 0 : 1;   // a true coin: heads or tails, 50/50
   const g = 17.5;
-  const apexY = Math.min(layout.halfH - 1.05, restPos.y + 3.35 * S.power);
+  const apexY = Math.min(layout.halfH - 1.18, restPos.y + 3.35 * S.power);
   const v0 = Math.sqrt(2 * g * (apexY - curPos.y));
   const T = (2 * v0) / g;
   const revs = Math.max(4, Math.round(5.4 * T));
@@ -1130,6 +1134,7 @@ window.addEventListener('keydown', (e) => {
 });
 
 // ---------- the century dock ----------
+const DOCK_GAP = 2.5;
 let dockItems = [];
 function buildDock() {
   const dock = $('dock');
@@ -1138,7 +1143,7 @@ function buildDock() {
     dockItems = [...dock.children];
   }
   const W = window.innerWidth;
-  const base = Math.max(9, Math.min(15, (Math.min(W, 520) - 64) / 21 - 3));
+  const base = Math.max(11, Math.min(18, (Math.min(W, 560) - 28) / 21 - DOCK_GAP));
   dock.style.setProperty('--d', `${base}px`);
   layoutDock(null);
   updateDock();
@@ -1152,7 +1157,7 @@ function updateDock() {
 // macOS-Dock magnification under the finger
 function layoutDock(px) {
   const base = parseFloat($('dock').style.getPropertyValue('--d')) || 12;
-  const gap = 3;
+  const gap = DOCK_GAP;
   const pitch = base + gap;
   const n = dockItems.length;
   const rest = n * pitch - gap;
@@ -1160,7 +1165,7 @@ function layoutDock(px) {
     if (px == null) return 1;
     const cx = i * pitch + base / 2 - rest / 2;
     const d = (cx - px) / pitch;
-    return 1 + 1.55 * Math.exp(-(d * d) / 3.2);
+    return 1 + 1.4 * Math.exp(-(d * d) / 3.2);
   });
   const widths = scales.map((s) => base * s);
   const total = widths.reduce((a, b) => a + b, 0) + gap * (n - 1);
@@ -1179,8 +1184,8 @@ function layoutDock(px) {
 let dockDrag = null;
 function dockIndexAt(px) {
   const base = parseFloat($('dock').style.getPropertyValue('--d')) || 12;
-  const pitch = base + 3;
-  const rest = dockItems.length * pitch - 3;
+  const pitch = base + DOCK_GAP;
+  const rest = dockItems.length * pitch - DOCK_GAP;
   return THREE.MathUtils.clamp(Math.floor((px + rest / 2) / pitch), 0, dockItems.length - 1);
 }
 function dockMove(e) {

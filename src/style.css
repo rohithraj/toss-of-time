@@ -58,8 +58,8 @@ button { font: inherit; color: inherit; }
 .top {
   position: fixed;
   top: 0; left: 0; right: 0;
-  height: calc(var(--safe-t) + 56px);
-  padding: var(--safe-t) 10px 0;
+  height: auto;
+  padding: calc(var(--safe-t) + 52px) 16px 0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -70,17 +70,18 @@ button { font: inherit; color: inherit; }
 .wordmark {
   font-family: var(--serif);
   font-weight: 500;
-  font-size: 13.5px;
-  letter-spacing: 0.34em;
+  font-size: clamp(19px, 5.2vw, 23px);
+  letter-spacing: 0.28em;
   text-transform: uppercase;
   color: var(--ink);
-  opacity: 0.88;
-  padding-left: 0.34em;
+  opacity: 0.9;
+  line-height: 1.15;
+  padding-left: 0.28em;
 }
 .corner-l {
   position: absolute;
   left: 6px;
-  top: calc(var(--safe-t) + 6px);
+  top: calc(var(--safe-t) + 8px);
   display: flex;
   gap: 2px;
 }
@@ -110,7 +111,7 @@ button { font: inherit; color: inherit; }
 }
 .icon-btn:active .btn-disc { transform: scale(0.9); }
 @media (hover: hover) { .icon-btn:hover { color: var(--ink); } .icon-btn:hover .btn-disc { background: rgba(255, 255, 255, 0.88); } }
-#mute-btn { position: absolute; right: 6px; top: calc(var(--safe-t) + 6px); }
+#mute-btn { position: absolute; right: 6px; top: calc(var(--safe-t) + 8px); }
 #mute-btn .cross { display: none; }
 #mute-btn[aria-pressed='true'] .wave { display: none; }
 #mute-btn[aria-pressed='true'] .cross { display: block; }
@@ -142,8 +143,8 @@ button { font: inherit; color: inherit; }
   --d: 12px;
   position: fixed;
   left: 0; right: 0;
-  top: calc(var(--safe-t) + 48px);
-  height: 36px;
+  top: calc(var(--safe-t) + 88px);
+  height: 42px;
   z-index: 5;
   touch-action: none;
   cursor: pointer;
@@ -152,7 +153,7 @@ button { font: inherit; color: inherit; }
 .d-item {
   position: absolute;
   left: 50%;
-  top: 9px;
+  top: 10px;
   width: var(--d); height: var(--d);
   margin-left: calc(var(--d) / -2);
   transform-origin: 50% 0;
@@ -168,9 +169,9 @@ button { font: inherit; color: inherit; }
 .d-item.now::after {
   content: '';
   position: absolute;
-  left: 50%; bottom: -5px;
-  width: 3px; height: 3px;
-  margin-left: -1.5px;
+  left: 50%; bottom: -6px;
+  width: 3.5px; height: 3.5px;
+  margin-left: -1.75px;
   border-radius: 50%;
   background: var(--ink);
 }
@@ -179,7 +180,7 @@ button { font: inherit; color: inherit; }
 .dock-label {
   position: fixed;
   left: 50%;
-  top: calc(var(--safe-t) + 102px);
+  top: calc(var(--safe-t) + 144px);
   margin-left: -110px;
   width: 220px;
   text-align: center;
@@ -198,7 +199,7 @@ button { font: inherit; color: inherit; }
 .epigraph {
   position: fixed;
   left: 50%;
-  top: calc(var(--safe-t) + 148px);
+  top: calc(var(--safe-t) + 168px);
   transform: translateX(-50%);
   width: min(300px, calc(100vw - 56px));
   text-align: center;
@@ -212,6 +213,7 @@ button { font: inherit; color: inherit; }
   opacity: 0;
   transition: opacity 0.9s var(--ease), transform 0.9s var(--ease);
 }
+@media (max-height: 700px) { .epigraph { font-size: 16.5px; } }
 body.pre-toss.ready:not(.in-detail):not(.in-gallery):not(.in-flight):not(.has-toast) .epigraph {
   opacity: 0.85;
   transform: translateX(-50%);
@@ -221,7 +223,7 @@ body.pre-toss.ready:not(.in-detail):not(.in-gallery):not(.in-flight):not(.has-to
 .toast {
   position: fixed;
   left: 50%;
-  top: calc(var(--safe-t) + 96px);
+  top: calc(var(--safe-t) + 142px);
   width: min(340px, calc(100vw - 40px));
   transform: translate(-50%, -8px);
   padding: 13px 16px 14px;
@@ -248,13 +250,13 @@ body.pre-toss.ready:not(.in-detail):not(.in-gallery):not(.in-flight):not(.has-to
   position: fixed;
   left: 0; right: 0;
   top: 60%;
-  transform: translateY(calc(-100% - 14px));
+  transform: translateY(-50%);
   text-align: center;
   pointer-events: none;
   z-index: 3;
   padding: 0 28px;
 }
-.caption.edge { transform: translateY(calc(-100% - 76px)); }
+.caption.edge { transform: translateY(calc(-50% - 22px)); }
 .caption.show { pointer-events: auto; cursor: pointer; }
 .caption > * {
   opacity: 0;
@@ -271,7 +273,7 @@ body.pre-toss.ready:not(.in-detail):not(.in-gallery):not(.in-flight):not(.has-to
   display: inline-flex;
   align-items: baseline;
   gap: 10px;
-  font-size: 10.5px;
+  font-size: 11.5px;
   letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--ink-3);
@@ -286,18 +288,21 @@ body.pre-toss.ready:not(.in-detail):not(.in-gallery):not(.in-flight):not(.has-to
   color: var(--ink-2);
   line-height: 1;
 }
+.caption-century .deva { font-size: 23px; }
 .caption-title {
-  margin-top: 8px;
+  margin: 10px auto 0;
+  max-width: 460px;
+  text-wrap: balance;
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(25px, 7.2vw, 32px);
-  line-height: 1.08;
-  letter-spacing: -0.005em;
+  font-size: clamp(31px, 8.6vw, 40px);
+  line-height: 1.06;
+  letter-spacing: -0.008em;
   color: var(--ink);
 }
 .caption-sub {
-  margin-top: 7px;
-  font-size: 12.5px;
+  margin-top: 10px;
+  font-size: 14px;
   line-height: 1.45;
   color: var(--ink-2);
 }
@@ -305,9 +310,9 @@ body.pre-toss.ready:not(.in-detail):not(.in-gallery):not(.in-flight):not(.has-to
 /* Primary onboarding prompt on first load: unmistakably tells the user to flick up */
 .caption-flick {
   display: none;
-  margin: 18px auto 0;
+  margin: 22px auto 0;
   width: max-content;
-  padding: 9px 18px 8px;
+  padding: 10px 20px 9px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.68);
   -webkit-backdrop-filter: blur(12px);
@@ -315,7 +320,7 @@ body.pre-toss.ready:not(.in-detail):not(.in-gallery):not(.in-flight):not(.has-to
   box-shadow: 0 0 0 0.75px rgba(168, 128, 48, 0.45), 0 8px 20px -12px rgba(60, 40, 0, 0.25);
   align-items: center;
   gap: 9px;
-  font-size: 11px;
+  font-size: 11.5px;
   font-weight: 500;
   letter-spacing: 0.2em;
   text-transform: uppercase;
@@ -333,11 +338,16 @@ body.pre-toss .caption-flick { display: inline-flex; }
 body.pre-toss .caption-tap { display: none; }
 
 .caption-tap {
-  margin-top: 14px;
-  font-size: 10.5px;
-  letter-spacing: 0.2em;
+  margin-top: 18px;
+  font-size: 11px;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--ink-3);
+}
+@media (max-height: 700px) {
+  .caption-title { font-size: clamp(27px, 7.6vw, 34px); }
+  .caption-flick { margin-top: 16px; }
+  .caption-tap { margin-top: 12px; }
 }
 
 /* ---------- bottom flick reminder (after first toss) ---------- */
@@ -814,7 +824,9 @@ body.pre-toss .hint { opacity: 0 !important; pointer-events: none !important; }
 .loader.done { opacity: 0; visibility: hidden; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
+body.in-flight .dock { opacity: 0.35; }
 body.in-detail .top,
+body.in-gallery .top,
 body.in-detail .dock,
 body.in-gallery .dock { opacity: 0; pointer-events: none; }
 body.in-detail .top .icon-btn { pointer-events: none; }
