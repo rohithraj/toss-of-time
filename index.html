@@ -10,9 +10,9 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Toss of Time" />
 
-    <title>Toss of Time — 21 Centuries of Indian Coins in 3D</title>
-    <meta name="description" content="Flick a 3D coin to travel through 2,000 years of Indian history — twenty-one iconic coins, one from every century from 1st-century Kushan gold to the modern rupee." />
-    <meta name="keywords" content="Indian coins, history of Indian currency, 3D coin flip, Kushan dinar, Gupta gold coin, Chola coin, Jahangir zodiac mohur, Sher Shah rupiya, numismatics India, interactive history" />
+    <title>Toss of Time — Travel Back in Time, One Coin Toss at a Time</title>
+    <meta name="description" content="Toss a coin to travel back in time through 21 centuries of Indian history — from the modern ₹1 rupee to Mughal, Chola, Gupta, and 1st-century Kushan gold." />
+    <meta name="keywords" content="Toss of Time, travel back in time, coin toss, Indian coins, history of Indian currency, Kushan dinar, Gupta gold coin, Chola coin, Jahangir zodiac mohur, Sher Shah rupiya, numismatics India, interactive history" />
     <meta name="author" content="Toss of Time" />
     <meta name="robots" content="index, follow, max-image-preview:large" />
     <link rel="canonical" href="https://rohithraj.github.io/toss-of-time/" />
@@ -22,21 +22,21 @@
     <meta property="og:site_name" content="Toss of Time" />
     <meta property="og:locale" content="en_IN" />
     <meta property="og:url" content="https://rohithraj.github.io/toss-of-time/" />
-    <meta property="og:title" content="Toss of Time — 21 Centuries of Indian Coins in 3D" />
-    <meta property="og:description" content="Flick a 3D coin to travel back through 2,000 years of Indian history — from the modern ₹1 to Kushan, Gupta, Chola &amp; Mughal gold." />
+    <meta property="og:title" content="Toss of Time — Travel Back in Time with a Coin Toss" />
+    <meta property="og:description" content="Toss a coin to travel back through 2,000 years of Indian history — from the modern ₹1 rupee to Mughal, Chola, Gupta &amp; Kushan gold." />
     <meta property="og:image" content="https://rohithraj.github.io/toss-of-time/og-image.jpg" />
     <meta property="og:image:secure_url" content="https://rohithraj.github.io/toss-of-time/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="A Carrara marble hand holding an Indian coin below an arc of historic Indian gold and silver coins across 21 centuries." />
+    <meta property="og:image:alt" content="A Carrara marble hand poised to toss an Indian coin beneath an arc of historic Indian gold and silver coins across 21 centuries." />
 
     <!-- Twitter / X -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Toss of Time — 21 Centuries of Indian Coins in 3D" />
-    <meta name="twitter:description" content="Flick a 3D coin to travel back through 2,000 years of Indian history — from the modern ₹1 to Kushan, Gupta, Chola &amp; Mughal gold." />
+    <meta name="twitter:title" content="Toss of Time — Travel Back in Time with a Coin Toss" />
+    <meta name="twitter:description" content="Toss a coin to travel back through 2,000 years of Indian history — from the modern ₹1 rupee to Mughal, Chola, Gupta &amp; Kushan gold." />
     <meta name="twitter:image" content="https://rohithraj.github.io/toss-of-time/og-image.jpg" />
-    <meta name="twitter:image:alt" content="Toss of Time interactive 3D showcase of 21 centuries of Indian coins" />
+    <meta name="twitter:image:alt" content="Toss of Time — toss a coin to travel back through 21 centuries of Indian history" />
 
     <!-- Favicons & App Icons -->
     <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
@@ -46,7 +46,7 @@
     <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
     <link rel="manifest" href="./site.webmanifest" />
 
-    <!-- Preload critical 3D hand asset for faster first paint -->
+    <!-- Preload critical sculptural hand asset for faster first paint -->
     <link rel="preload" href="./models/hand.glb" as="fetch" crossorigin="anonymous" />
 
     <!-- Structured Data (JSON-LD) -->
@@ -55,12 +55,12 @@
         "@context": "https://schema.org",
         "@type": "WebApplication",
         "name": "Toss of Time",
-        "alternateName": "Toss of Time — 21 Centuries of Indian Coins",
+        "alternateName": "Toss of Time — Travel Back in Time Through 21 Centuries of Indian Coins",
         "url": "https://rohithraj.github.io/toss-of-time/",
         "image": "https://rohithraj.github.io/toss-of-time/og-image.jpg",
-        "description": "An interactive 3D museum experience showcasing 21 historic Indian coins—one from every century from the 1st century CE Kushan gold dinar to the 21st century modern rupee.",
+        "description": "Toss a coin to travel back in time through 21 centuries of Indian history—twenty-one iconic coins, one from every century from the modern rupee back to 1st-century Kushan gold.",
         "applicationCategory": "EducationalApplication",
-        "operatingSystem": "Any (WebGL)",
+        "operatingSystem": "Any",
         "inLanguage": "en",
         "isAccessibleForFree": true,
         "about": {
@@ -101,7 +101,7 @@
     <nav class="dock" id="dock" aria-label="Centuries: press and slide to travel"></nav>
     <div class="dock-label" id="dock-label" aria-hidden="true"></div>
 
-    <p class="epigraph" id="epigraph">Twenty-one centuries of Indian history,<br />one flick at a time.</p>
+    <p class="epigraph" id="epigraph">Travel back through twenty-one centuries,<br />one coin toss at a time.</p>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -178,8 +178,8 @@
 
     <noscript>
       <main style="max-width:560px;margin:64px auto;padding:24px;font-family:Georgia,serif;color:#1D1B18;line-height:1.6;">
-        <h1>Toss of Time — 21 Centuries of Indian Coins</h1>
-        <p>Please enable JavaScript and WebGL to flick through twenty-one 3D Indian coins spanning the 1st century CE (Vima Kadphises Kushan Gold Dinar) to the 21st century CE (Modern Indian One Rupee).</p>
+        <h1>Toss of Time — Travel Back in Time Through 21 Centuries of Indian Coins</h1>
+        <p>Please enable JavaScript to toss a coin and travel back in time through twenty-one Indian coins spanning the 21st century CE (Modern Indian One Rupee) to the 1st century CE (Vima Kadphises Kushan Gold Dinar).</p>
       </main>
     </noscript>
     <script type="module" src="/src/main.js"></script>

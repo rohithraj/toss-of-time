@@ -1,7 +1,7 @@
 {
-  "name": "Toss of Time \u2014 21 Centuries of Indian Coins",
+  "name": "Toss of Time \u2014 Travel Back in Time",
   "short_name": "Toss of Time",
-  "description": "Flick a 3D coin to travel through 21 centuries of Indian history, from 1st-century Kushan gold to the modern rupee.",
+  "description": "Toss a coin to travel back in time through 21 centuries of Indian history, from the modern rupee to 1st-century Kushan gold.",
   "start_url": "./",
   "display": "standalone",
   "orientation": "portrait",

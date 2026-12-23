@@ -165,8 +165,8 @@ og_html = f"""<!doctype html>
   <div class="left">
     <div class="eyebrow"><span class="deva">१ — २१</span><span>21 Centuries of India</span></div>
     <h1>Toss of Time</h1>
-    <p class="sub">Flick a coin in 3D to travel through 2,000 years of Indian history — from Kushan gold to the modern rupee.</p>
-    <div class="pill"><span class="dot"></span><span>Flick to travel · Tap to read</span></div>
+    <p class="sub">Toss a coin to travel back in time through 2,000 years of Indian history — from the modern rupee to Kushan gold.</p>
+    <div class="pill"><span class="dot"></span><span>Toss to travel · Tap to read</span></div>
   </div>
   <div class="right">
     <svg class="arc" viewBox="0 0 620 630">
@@ -246,9 +246,9 @@ make_square_icon(48, pad_ratio=0.04, bg=(0, 0, 0, 0)).save(
 
 # 4. Web App Manifest
 manifest = {
-    "name": "Toss of Time — 21 Centuries of Indian Coins",
+    "name": "Toss of Time — Travel Back in Time",
     "short_name": "Toss of Time",
-    "description": "Flick a 3D coin to travel through 21 centuries of Indian history, from 1st-century Kushan gold to the modern rupee.",
+    "description": "Toss a coin to travel back in time through 21 centuries of Indian history, from the modern rupee to 1st-century Kushan gold.",
     "start_url": "./",
     "display": "standalone",
     "orientation": "portrait",

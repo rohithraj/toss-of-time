@@ -872,7 +872,7 @@ $('share-btn').addEventListener('click', async (e) => {
   su.searchParams.delete('edge');
   const shareUrl = su.href;
   const title = `${d.title} (${centuryLabel(d)}) — Toss of Time`;
-  const text = `${d.title}, ${centuryLabel(d)}. Toss a coin through 21 centuries of Indian history.`;
+  const text = `${d.title}, ${centuryLabel(d)}. Toss a coin to travel back in time through 21 centuries of Indian history.`;
   haptic(5);
   if (navigator.share) {
     try { await navigator.share({ title, text, url: shareUrl }); return; } catch (err) {
