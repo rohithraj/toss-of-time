@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en" data-root="../">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#F1EEE8" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Settle a Bet — Toss of Time" />
+
+    <title>Settle a Bet Across Time — Toss of Time</title>
+    <meta name="description" content="Enter two choices, flick a coin into a random century of Indian history, and share the Royal Decree verdict." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://rohithraj.github.io/toss-of-time/bet/" />
+
+    <!-- Open Graph / WhatsApp / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Toss of Time" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="https://rohithraj.github.io/toss-of-time/bet/" />
+    <meta property="og:title" content="Settle a Bet Across Time — Let History Decide" />
+    <meta property="og:description" content="Enter two choices, flick a coin into a random century, and share the Royal Decree." />
+    <meta property="og:image" content="https://rohithraj.github.io/toss-of-time/og-bet.jpg" />
+    <meta property="og:image:secure_url" content="https://rohithraj.github.io/toss-of-time/og-bet.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A marble hand poised to toss a historic Indian coin to settle a bet across twenty-one centuries." />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Settle a Bet Across Time — Let History Decide" />
+    <meta name="twitter:description" content="Enter two choices, flick a coin into a random century, and share the Royal Decree." />
+    <meta name="twitter:image" content="https://rohithraj.github.io/toss-of-time/og-bet.jpg" />
+
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png" />
+    <link rel="shortcut icon" href="../favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png" />
+    <link rel="manifest" href="../site.webmanifest" />
+
+    <link rel="preload" href="../models/hand.glb" as="fetch" crossorigin="anonymous" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Settle a Bet Across Time — Toss of Time",
+        "url": "https://rohithraj.github.io/toss-of-time/bet/",
+        "image": "https://rohithraj.github.io/toss-of-time/og-bet.jpg",
+        "description": "Enter two choices, toss a coin to travel back into a random century of Indian history, and share the Royal Decree.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "isAccessibleForFree": true
+      }
+    </script>
+    <script type="module" crossorigin src="../assets/bet-DgI2U8b4.js"></script>
+    <link rel="modulepreload" crossorigin href="../assets/three-BK-JINiq.js">
+    <link rel="modulepreload" crossorigin href="../assets/style-oPiwTEr2.js">
+    <link rel="modulepreload" crossorigin href="../assets/stage--JUQw0vo.js">
+    <link rel="modulepreload" crossorigin href="../assets/data-BZZnhKt1.js">
+    <link rel="stylesheet" crossorigin href="../assets/style-ZHO2bTsa.css">
+    <link rel="stylesheet" crossorigin href="../assets/bet-CFklmzNk.css">
+  </head>
+  <body class="subpage bet-page">
+    <canvas id="stage" aria-label="A marble hand holding a coin, ready to settle a bet"></canvas>
+
+    <header class="top" id="top">
+      <h1 class="wordmark-wrap">
+        <button class="wordmark" id="wordmark" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Toss of Time — open index">
+          <span>Toss of Time</span>
+          <i class="wm-rule" aria-hidden="true"></i>
+        </button>
+      </h1>
+      <button class="icon-btn mini" id="mute-btn" aria-label="Mute sound" aria-pressed="false">
+        <span class="btn-disc">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+            <path class="spk" d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor" />
+            <path class="wave" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <path class="cross" d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </span>
+      </button>
+    </header>
+
+    <p class="sub-eyebrow" id="bet-eyebrow">Settle a Bet · Decide by History</p>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="bet-panel" id="bet-panel" role="group" aria-label="Enter two choices for the coin toss">
+      <div class="bet-fields">
+        <div class="bet-field">
+          <label for="opt-heads"><i class="dot-gold" aria-hidden="true"></i>Heads</label>
+          <input id="opt-heads" type="text" maxlength="40" placeholder="Masala Chai" autocomplete="off" />
+        </div>
+        <div class="bet-divider" aria-hidden="true">or</div>
+        <div class="bet-field">
+          <label for="opt-tails"><i class="dot-ink" aria-hidden="true"></i>Tails</label>
+          <input id="opt-tails" type="text" maxlength="40" placeholder="Filter Coffee" autocomplete="off" />
+        </div>
+      </div>
+      <div class="bet-panel-foot">
+        <button class="bet-inspire" id="bet-inspire" type="button">Need a wager?</button>
+        <button class="bet-flick-pill" id="bet-flick-pill" type="button">
+          <span class="chev" aria-hidden="true"></span>
+          <span>Flick up to decide</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="bet-verdict" id="bet-verdict" aria-live="polite">
+      <p class="v-eyebrow" id="verdict-eyebrow"></p>
+      <h2 class="v-winner" id="verdict-winner"></h2>
+      <p class="v-line" id="verdict-line"></p>
+      <div class="v-actions">
+        <button class="share-btn v-primary" id="bet-share" type="button">Share Decree</button>
+        <button class="share-btn" id="bet-reset" type="button">New Bet</button>
+      </div>
+      <a class="v-coin-link" id="verdict-coin-link" href="../">Read this coin →</a>
+    </div>
+
+    <div class="loader" id="loader">
+      <div class="loader-inner">
+        <p class="loader-title">Toss of Time</p>
+        <span></span>
+      </div>
+    </div>
+
+  </body>
+</html>

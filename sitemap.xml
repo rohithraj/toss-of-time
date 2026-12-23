@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://rohithraj.github.io/toss-of-time/</loc><priority>1.0</priority></url>
+  <url><loc>https://rohithraj.github.io/toss-of-time/bet/</loc><priority>0.9</priority></url>
+  <url><loc>https://rohithraj.github.io/toss-of-time/mint/</loc><priority>0.9</priority></url>
   <url><loc>https://rohithraj.github.io/toss-of-time/?coin=01&amp;view=detail</loc><priority>0.8</priority></url>
   <url><loc>https://rohithraj.github.io/toss-of-time/?coin=02&amp;view=detail</loc><priority>0.8</priority></url>
   <url><loc>https://rohithraj.github.io/toss-of-time/?coin=03&amp;view=detail</loc><priority>0.8</priority></url>
