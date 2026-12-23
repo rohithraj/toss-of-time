@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="g" cx="35%" cy="30%" r="70%">
+      <stop offset="0%" stop-color="#FFF4CE"/>
+      <stop offset="32%" stop-color="#E4C276"/>
+      <stop offset="74%" stop-color="#B8913F"/>
+      <stop offset="100%" stop-color="#87631F"/>
+    </radialGradient>
+  </defs>
+  <circle cx="32" cy="32" r="29" fill="url(#g)"/>
+  <circle cx="32" cy="32" r="24" fill="none" stroke="#FFF1C2" stroke-width="1.3" stroke-dasharray="1.6 2.8" opacity="0.85"/>
+  <circle cx="32" cy="32" r="19" fill="none" stroke="#6E4E12" stroke-width="0.9" opacity="0.5"/>
+  <text x="32" y="39" text-anchor="middle" font-family="Georgia, serif" font-size="21" fill="#5D400B" opacity="0.85">₹</text>
+</svg>

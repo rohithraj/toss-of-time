@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#F1EEE8" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="Toss of Time" />
+
+    <title>Toss of Time — Travel Back in Time, One Coin Toss at a Time</title>
+    <meta name="description" content="Toss a coin to travel back in time through 21 centuries of Indian history — from the modern ₹1 rupee to Mughal, Chola, Gupta, and 1st-century Kushan gold." />
+    <meta name="keywords" content="Toss of Time, travel back in time, coin toss, Indian coins, history of Indian currency, Kushan dinar, Gupta gold coin, Chola coin, Jahangir zodiac mohur, Sher Shah rupiya, numismatics India, interactive history" />
+    <meta name="author" content="Toss of Time" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://rohithraj.github.io/toss-of-time/" />
+
+    <!-- Open Graph / WhatsApp / Facebook / LinkedIn / iMessage -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Toss of Time" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="https://rohithraj.github.io/toss-of-time/" />
+    <meta property="og:title" content="Toss of Time — Travel Back in Time with a Coin Toss" />
+    <meta property="og:description" content="Toss a coin to travel back through 2,000 years of Indian history — from the modern ₹1 rupee to Mughal, Chola, Gupta &amp; Kushan gold." />
+    <meta property="og:image" content="https://rohithraj.github.io/toss-of-time/og-image.jpg" />
+    <meta property="og:image:secure_url" content="https://rohithraj.github.io/toss-of-time/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A Carrara marble hand poised to toss an Indian coin beneath an arc of historic Indian gold and silver coins across 21 centuries." />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Toss of Time — Travel Back in Time with a Coin Toss" />
+    <meta name="twitter:description" content="Toss a coin to travel back through 2,000 years of Indian history — from the modern ₹1 rupee to Mughal, Chola, Gupta &amp; Kushan gold." />
+    <meta name="twitter:image" content="https://rohithraj.github.io/toss-of-time/og-image.jpg" />
+    <meta name="twitter:image:alt" content="Toss of Time — toss a coin to travel back through 21 centuries of Indian history" />
+
+    <!-- Favicons & App Icons -->
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png" />
+    <link rel="shortcut icon" href="./favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <link rel="manifest" href="./site.webmanifest" />
+
+    <!-- Preload critical sculptural hand asset for faster first paint -->
+    <link rel="preload" href="./models/hand.glb" as="fetch" crossorigin="anonymous" />
+
+    <!-- Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "Toss of Time",
+        "alternateName": "Toss of Time — Travel Back in Time Through 21 Centuries of Indian Coins",
+        "url": "https://rohithraj.github.io/toss-of-time/",
+        "image": "https://rohithraj.github.io/toss-of-time/og-image.jpg",
+        "description": "Toss a coin to travel back in time through 21 centuries of Indian history—twenty-one iconic coins, one from every century from the modern rupee back to 1st-century Kushan gold.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "isAccessibleForFree": true,
+        "about": {
+          "@type": "Thing",
+          "name": "History of Indian coinage (1st–21st century CE)"
+        }
+      }
+    </script>
+    <script type="module" crossorigin src="./assets/index-CnYtfbwY.js"></script>
+    <link rel="modulepreload" crossorigin href="./assets/three-BK-JINiq.js">
+    <link rel="stylesheet" crossorigin href="./assets/index-D7yVf-4q.css">
+  </head>
+  <body class="pre-toss">
+    <canvas id="stage" aria-label="A marble hand holding a coin, ready to toss"></canvas>
+
+    <header class="top" id="top">
+      <div class="corner-l">
+        <button class="icon-btn mini" id="shuffle-btn" aria-pressed="false" aria-label="Shuffle centuries">
+          <span class="btn-disc">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path d="M3.5 7h3.2c2.2 0 3.4 1 4.6 3.2l1.4 2.6c1.2 2.2 2.4 3.2 4.6 3.2h3.2M17.5 13.4l2.9 2.6-2.9 2.6M3.5 17h3.2c1.3 0 2.2-.4 3-1.2M20.4 7h-3.2c-1.3 0-2.2.4-3 1.2M17.5 4.4L20.4 7l-2.9 2.6" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </span>
+        </button>
+        <button class="icon-btn mini" id="gallery-btn" aria-label="See all 21 coins">
+          <span class="btn-disc"><span class="gold-coin" aria-hidden="true"></span></span>
+        </button>
+      </div>
+      <h1 class="wordmark" id="wordmark">Toss of Time</h1>
+      <button class="icon-btn mini" id="mute-btn" aria-label="Mute sound" aria-pressed="false">
+        <span class="btn-disc">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+            <path class="spk" d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor" />
+            <path class="wave" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <path class="cross" d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </span>
+      </button>
+    </header>
+
+    <nav class="dock" id="dock" aria-label="Centuries: press and slide to travel"></nav>
+    <div class="dock-label" id="dock-label" aria-hidden="true"></div>
+
+    <p class="epigraph" id="epigraph">Travel back through twenty-one centuries,<br />one coin toss at a time.</p>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="caption" id="caption" aria-live="polite">
+      <div class="caption-century"><span class="deva" id="cap-deva"></span><span id="cap-label"></span><span class="cap-face" id="cap-face"></span></div>
+      <h2 class="caption-title" id="cap-title"></h2>
+      <p class="caption-sub" id="cap-sub"></p>
+      <p class="caption-flick" id="cap-flick"><span class="chev" aria-hidden="true"></span><span>Flick the coin up to toss</span></p>
+      <p class="caption-tap" id="cap-tap">Tap the coin to read it</p>
+    </div>
+
+    <p class="hint" id="hint"><span class="chev" aria-hidden="true"></span><span>Flick up to toss</span><em>next · <span id="hint-next"></span></em></p>
+
+    <section class="gallery" id="gallery" aria-hidden="true" aria-labelledby="gallery-title">
+      <div class="gallery-scroll">
+        <header class="g-head">
+          <h2 id="gallery-title">The Collection</h2>
+          <p id="gallery-count"></p>
+          <p class="g-legend">Full colour &amp; gold dot mark coins you have tossed</p>
+        </header>
+        <div class="g-grid" id="gallery-grid"></div>
+        <p class="g-foot">Twenty-one centuries of Indian coinage, first to twenty-first.</p>
+      </div>
+      <div class="top-scrim" aria-hidden="true"></div>
+      <button class="icon-btn mini close" id="gallery-close" aria-label="Close collection">
+        <span class="btn-disc"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></span>
+      </button>
+    </section>
+
+    <section class="detail" id="detail" aria-hidden="true" aria-labelledby="d-title">
+      <div class="callouts" id="callouts" aria-hidden="true">
+        <svg id="callout-svg" width="100%" height="100%"></svg>
+        <div id="callout-labels"></div>
+      </div>
+      <div class="detail-scroll" id="detail-scroll">
+        <div class="detail-spacer" id="detail-spacer"><div class="hero-halo" id="hero-halo" aria-hidden="true"></div></div>
+        <article class="detail-body">
+          <div class="face-toggle" id="face-toggle" role="group" aria-label="Coin face">
+            <button data-face="0" aria-pressed="true">Obverse</button>
+            <button data-face="1" aria-pressed="false">Reverse</button>
+          </div>
+          <div class="d-century"><span class="deva" id="d-deva"></span><span id="d-label"></span></div>
+          <h2 class="d-title" id="d-title"></h2>
+          <p class="d-ruler" id="d-ruler"></p>
+          <dl class="d-glance" id="d-glance"></dl>
+          <aside class="d-dyk" id="d-dyk"><span>Did you know?</span><p id="d-dyk-text"></p></aside>
+          <details class="d-story" id="d-story">
+            <summary><span>Read the full story</span><i aria-hidden="true"></i></summary>
+            <div class="d-story-body" id="d-story-body"></div>
+          </details>
+          <dl class="d-specs" id="d-specs"></dl>
+          <div class="d-collected" id="d-collected"></div>
+          <div class="d-actions">
+            <button class="share-btn" id="share-btn" type="button">
+              <svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span>Share this coin</span>
+            </button>
+          </div>
+          <p class="d-credit" id="d-credit"></p>
+        </article>
+      </div>
+      <div class="top-scrim" aria-hidden="true"></div>
+      <button class="icon-btn mini close" id="detail-close" aria-label="Close details">
+        <span class="btn-disc"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></span>
+      </button>
+    </section>
+
+    <div class="loader" id="loader">
+      <div class="loader-inner">
+        <p class="loader-title">Toss of Time</p>
+        <span></span>
+      </div>
+    </div>
+
+    <noscript>
+      <main style="max-width:560px;margin:64px auto;padding:24px;font-family:Georgia,serif;color:#1D1B18;line-height:1.6;">
+        <h1>Toss of Time — Travel Back in Time Through 21 Centuries of Indian Coins</h1>
+        <p>Please enable JavaScript to toss a coin and travel back in time through twenty-one Indian coins spanning the 21st century CE (Modern Indian One Rupee) to the 1st century CE (Vima Kadphises Kushan Gold Dinar).</p>
+      </main>
+    </noscript>
+  </body>
+</html>

@@ -1,0 +1,13 @@
+3D Hand Model Attribution
+=========================
+
+Source mesh & skeleton: MakeHuman base mesh (base.obj, default.mhskel, default_weights.mhw)
+License: CC0 1.0 Universal (Public Domain Dedication)
+Project: MakeHuman Community (https://github.com/makehumancommunity/makehuman)
+
+Modifications:
+- Extracted right hand and lower forearm, posed into a coin-flick gesture using
+  dual-quaternion skinning and Blender Catmull-Clark subdivision (tools/hand_mh/).
+- Bound a single skinned mesh ('hand') to two joints ('handRig', 'thumb') for
+  real-time thumb flick animation in Three.js.
+- Procedural white Carrara marble shader applied at runtime in src/main.js.
