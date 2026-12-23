@@ -1,0 +1,216 @@
+/* ---------- Settle a Bet Across Time ---------- */
+.sub-eyebrow {
+  position: fixed;
+  left: 0; right: 0;
+  top: calc(var(--safe-t) + 92px);
+  text-align: center;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 0.5s var(--ease);
+}
+
+.bet-panel {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--safe-t) + 128px);
+  transform: translateX(-50%);
+  width: min(352px, calc(100vw - 36px));
+  padding: 20px 20px 18px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: blur(16px) saturate(1.25);
+  backdrop-filter: blur(16px) saturate(1.25);
+  box-shadow: 0 0 0 0.6px rgba(168, 128, 48, 0.34), 0 18px 40px -26px rgba(60, 40, 0, 0.26);
+  z-index: 5;
+  transition: opacity 0.45s var(--ease), transform 0.6s var(--ease), visibility 0s linear 0.45s;
+}
+.bet-panel.hidden {
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -12px);
+  pointer-events: none;
+}
+
+.bet-fields { display: flex; flex-direction: column; gap: 6px; }
+.bet-field label {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 9.5px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+.dot-gold, .dot-ink {
+  display: inline-block;
+  width: 6px; height: 6px;
+  border-radius: 50%;
+}
+.dot-gold { background: var(--gold); }
+.dot-ink { background: var(--ink-2); }
+.bet-field input {
+  width: 100%;
+  border: 0;
+  border-bottom: 1px solid rgba(29, 27, 24, 0.16);
+  background: transparent;
+  padding: 6px 2px 7px;
+  font-family: var(--serif);
+  font-size: 23px;
+  line-height: 1.15;
+  color: var(--ink);
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: border-color 0.25s;
+}
+.bet-field input::placeholder { color: rgba(78, 74, 67, 0.42); font-style: italic; }
+.bet-field input:focus { border-bottom-color: var(--gold); }
+.bet-divider {
+  text-align: center;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 14px;
+  color: var(--ink-3);
+  margin: 2px 0 -4px;
+}
+
+.bet-panel-foot {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+}
+.bet-inspire {
+  border: 0;
+  background: none;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 15px;
+  color: var(--ink-3);
+  cursor: pointer;
+  padding: 2px 6px;
+  transition: color 0.25s;
+}
+@media (hover: hover) { .bet-inspire:hover { color: var(--gold); } }
+
+.bet-flick-pill {
+  border: 0;
+  border-radius: 999px;
+  padding: 10px 20px 9px;
+  background: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 0 0.8px rgba(168, 128, 48, 0.52), 0 8px 22px -12px rgba(60, 40, 0, 0.28);
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+  transition: transform 0.25s var(--ease);
+}
+.bet-flick-pill:active { transform: scale(0.96); }
+.bet-flick-pill .chev {
+  width: 6.5px; height: 6.5px;
+  border-left: 1.5px solid var(--gold);
+  border-top: 1.5px solid var(--gold);
+  transform: rotate(45deg);
+  margin-top: 2px;
+  animation: rise 1.6s var(--ease) infinite;
+}
+
+/* ---------- Royal Decree Verdict ---------- */
+.bet-verdict {
+  position: fixed;
+  left: 50%;
+  top: calc(var(--safe-t) + 148px);
+  transform: translate(-50%, 10px);
+  width: min(360px, calc(100vw - 38px));
+  text-align: center;
+  z-index: 5;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.65s var(--ease), transform 0.8s var(--ease), visibility 0s linear 0.65s;
+}
+.bet-verdict.show {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate(-50%, 0);
+  transition-delay: 0s;
+}
+.v-eyebrow {
+  font-size: 10.5px;
+  font-weight: 500;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.v-winner {
+  margin-top: 10px;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(32px, 8.8vw, 44px);
+  line-height: 1.04;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.v-line {
+  margin: 12px auto 0;
+  max-width: 310px;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 17px;
+  line-height: 1.38;
+  color: var(--ink-2);
+}
+.v-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.v-primary {
+  background: #1D1B18;
+  color: #F6F3EC;
+  box-shadow: 0 10px 24px -14px rgba(0, 0, 0, 0.45);
+}
+@media (hover: hover) { .v-primary:hover { background: #332E27; color: #fff; } }
+.v-coin-link {
+  display: inline-block;
+  margin-top: 16px;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  text-decoration: none;
+  border-bottom: 0.5px solid rgba(168, 128, 48, 0.45);
+  padding-bottom: 3px;
+  transition: color 0.25s, border-color 0.25s;
+}
+@media (hover: hover) { .v-coin-link:hover { color: var(--gold); border-color: var(--gold); } }
+
+body.in-flight .sub-eyebrow { opacity: 0.35; }
+body.in-index .sub-eyebrow,
+body.in-index .bet-panel,
+body.in-index .bet-verdict { opacity: 0; pointer-events: none; }
+
+@media (max-height: 700px) {
+  .sub-eyebrow { top: calc(var(--safe-t) + 86px); }
+  .bet-panel { top: calc(var(--safe-t) + 114px); padding: 14px 16px; }
+  .bet-field input { font-size: 20px; padding: 4px 2px 5px; }
+  .bet-panel-foot { margin-top: 12px; gap: 8px; }
+  .bet-verdict { top: calc(var(--safe-t) + 124px); }
+  .v-actions { margin-top: 14px; }
+}

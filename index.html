@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-root="./">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
@@ -86,7 +86,7 @@
           <span class="btn-disc"><span class="gold-coin" aria-hidden="true"></span></span>
         </button>
       </div>
-      <h1 class="wordmark" id="wordmark">Toss of Time</h1>
+      <h1 class="wordmark-wrap"><button class="wordmark" id="wordmark" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Toss of Time — open index"><span>Toss of Time</span><i class="wm-rule" aria-hidden="true"></i></button></h1>
       <button class="icon-btn mini" id="mute-btn" aria-label="Mute sound" aria-pressed="false">
         <span class="btn-disc">
           <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
@@ -111,6 +111,7 @@
       <p class="caption-sub" id="cap-sub"></p>
       <p class="caption-flick" id="cap-flick"><span class="chev" aria-hidden="true"></span><span>Flick the coin up to toss</span></p>
       <p class="caption-tap" id="cap-tap">Tap the coin to read it</p>
+      <button class="edge-claim-btn" id="edge-claim-btn" type="button" hidden>Claim Edge Certificate</button>
     </div>
 
     <p class="hint" id="hint"><span class="chev" aria-hidden="true"></span><span>Flick up to toss</span><em>next · <span id="hint-next"></span></em></p>
@@ -124,6 +125,8 @@
         </header>
         <div class="g-grid" id="gallery-grid"></div>
         <p class="g-foot">Twenty-one centuries of Indian coinage, first to twenty-first.</p>
+        <p class="g-ledger" id="gallery-ledger"></p>
+        <p class="g-engraving" id="gallery-engraving" hidden></p>
       </div>
       <div class="top-scrim" aria-hidden="true"></div>
       <button class="icon-btn mini close" id="gallery-close" aria-label="Close collection">
@@ -147,6 +150,20 @@
           <h2 class="d-title" id="d-title"></h2>
           <p class="d-ruler" id="d-ruler"></p>
           <dl class="d-glance" id="d-glance"></dl>
+          <details class="d-pocket" id="d-pocket">
+            <summary><span>Time-travel pocket</span><i aria-hidden="true"></i></summary>
+            <div class="d-pocket-body">
+              <div class="pocket-presets" id="pocket-presets"></div>
+              <div class="pocket-input-row">
+                <label for="pocket-amount">Today’s sum</label>
+                <div class="pocket-input-wrap">
+                  <span class="rupee">₹</span>
+                  <input id="pocket-amount" type="number" inputmode="numeric" min="1" max="100000000" step="10" value="500" />
+                </div>
+              </div>
+              <div class="pocket-out" id="pocket-out"></div>
+            </div>
+          </details>
           <aside class="d-dyk" id="d-dyk"><span>Did you know?</span><p id="d-dyk-text"></p></aside>
           <details class="d-story" id="d-story">
             <summary><span>Read the full story</span><i aria-hidden="true"></i></summary>

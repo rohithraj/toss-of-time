@@ -4,6 +4,11 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { createCoin, disposeCoin, makeGhosts, disposeGhosts, coinTextures } from './coin.js';
 import { sound, haptic } from './audio.js';
 import { COINS } from './data/index.js';
+import { POCKET_PRESETS, evaluatePocket } from './data/pocket.js';
+import { mountIndexSheet } from './indexSheet.js';
+import { loadStats, saveStats, recordToss, getEdgeHall, formatLedgerWhisper } from './stats.js';
+import { openEdgeCertificateModal } from './edgeCert.js';
+import { ROOT } from './paths.js';
 import './style.css';
 
 /* ------------------------------------------------------------------ *
@@ -22,7 +27,7 @@ const params = new URLSearchParams(location.search);
 const lowQ = params.get('q') === 'low';
 const SWAP_FX = ['real', 'glint', 'ripple'].includes(params.get('swap')) ? params.get('swap') : 'glint';
 const FORCE_EDGE = params.get('edge') === '1';
-const BASE = import.meta.env.BASE_URL;
+const BASE = ROOT;
 
 // ---------- persistence (sanitized against malformed localStorage) ----------
 const store = {
@@ -30,17 +35,7 @@ const store = {
   set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } },
 };
 const validIds = new Set(COINS.map((c) => c.id));
-const rawStats = store.get('tot-stats', null);
-const num = (v, fb = 0) => (Number.isFinite(Number(v)) ? Number(v) : fb);
-const stats = {
-  tosses: Math.max(0, num(rawStats?.tosses)),
-  heads: Math.max(0, num(rawStats?.heads)),
-  tails: Math.max(0, num(rawStats?.tails)),
-  edges: Math.max(0, num(rawStats?.edges)),
-  streak: Math.max(0, num(rawStats?.streak)),
-  streakSide: num(rawStats?.streakSide, -1),
-  diaconis: !!rawStats?.diaconis,
-};
+const stats = loadStats();
 const rawSeen = store.get('tot-seen', []);
 const collected = new Set(Array.isArray(rawSeen) ? rawSeen.filter((id) => validIds.has(id)) : []);
 let shuffle = !!store.get('tot-shuffle', false);
@@ -341,11 +336,19 @@ const restPos = new THREE.Vector3(), restQuat = new THREE.Quaternion();
 const tmpQ = new THREE.Quaternion(), tmpQ2 = new THREE.Quaternion();
 
 let sessionTosses = 0;
+let eraTimer = 0;
+
+function cancelEraSound() {
+  clearTimeout(eraTimer);
+  eraTimer = 0;
+  sound.stopEra(0.18);
+}
 
 function toss(power = 1) {
   sound.unlock();
   if (S.mode !== 'rest' || S.detailBlend > 0.05) return;
   if (!next?.ready) { pendingToss = power; return; }
+  cancelEraSound();
   S.mode = 'windup';
   S.t = 0;
   S.power = THREE.MathUtils.clamp(power, 0.88, 1.12);
@@ -652,6 +655,11 @@ function land() {
   S.handVel -= 1.9;  // the hand gives with the catch
   sound.catch(current?.metal);
   haptic([8, 30, 6]);
+  clearTimeout(eraTimer);
+  const landedCentury = current?.century;
+  eraTimer = setTimeout(() => {
+    if (S.mode === 'rest') sound.era(landedCentury);
+  }, 260);
   if (oldCoin) {
     for (const g of oldCoin.ghosts) scene.remove(g);
     disposeCoin(oldCoin.group);
@@ -695,9 +703,19 @@ function showCaption() {
   $('cap-title').textContent = d.title;
   $('cap-sub').textContent = [d.dynasty, d.ruler].filter(Boolean).join(' · ');
   $('caption').classList.toggle('edge', S.edge);
+  const claimBtn = $('edge-claim-btn');
+  if (claimBtn) claimBtn.hidden = !(S.edge && sessionTosses > 0);
   $('caption').classList.add('show');
 }
 function hideCaption() { $('caption').classList.remove('show'); }
+$('edge-claim-btn')?.addEventListener('click', (e) => {
+  e.stopPropagation();
+  if (!current) return;
+  openEdgeCertificateModal(current, {
+    centuryLabel: centuryLabel(current),
+    onSaved: () => updateGalleryLedger(),
+  });
+});
 
 function updateHint() {
   if (!next?.def) return;
@@ -748,29 +766,74 @@ function setTint(def) {
 
 function onLanded() {
   // tally + probability trivia
-  stats.tosses++;
-  if (S.edge) stats.edges++;
-  else if (S.face) stats.tails++; else stats.heads++;
-  const side = S.edge ? 2 : S.face;
-  stats.streak = side === stats.streakSide ? stats.streak + 1 : 1;
-  stats.streakSide = side;
+  const side = recordToss(stats, { face: S.face, edge: S.edge });
   collected.add(current.id);
   store.set('tot-seen', [...collected]);
   updateDock();
   history.replaceState({ v: 'home', coin: current.id }, '', buildUrl(current.id));
   if (S.edge) {
-    toast(`<b>It landed on its edge.</b> A coin does this about once in 6,000 tosses (Murray &amp; Teare, 1993). Few people ever see it.`, 10000);
+    toast(`<b>It landed on its edge.</b> A coin does this about once in 6,000 tosses (Murray &amp; Teare, 1993). Claim your Edge Certificate below.`, 10000);
   } else if (stats.tosses >= 10 && !stats.diaconis) {
     stats.diaconis = true;
+    saveStats(stats);
     toast(`<b>Ten tosses: ${stats.heads} heads, ${stats.tails} tails.</b> A real flipped coin isn't quite fair: it lands on the side it started on about 51% of the time (Diaconis, Stanford, 2007; confirmed by 350,757 flips in 2023).`, 11000);
   } else if (stats.streak >= 4 && side < 2) {
     toast(`<b>${stats.streak} ${side ? 'tails' : 'heads'} in a row.</b> The odds of that streak: 1 in ${(2 ** stats.streak).toLocaleString()}. The next toss is still 50/50.`);
   }
-  store.set('tot-stats', stats);
   showCaption();
   showHint();
   canvas.setAttribute('aria-label', `${current.title}, ${centuryLabel(current)}, ${faceWord()}. Tap the coin to read about it, or flick up to toss again.`);
   prepareNext();
+}
+
+// ---------- time-travel pocket ----------
+let pocketAmount = 500;
+let pocketInit = false;
+function renderPocket(coin = current) {
+  const out = $('pocket-out');
+  if (!out || !coin) return;
+  const r = evaluatePocket(coin, pocketAmount);
+  const refsHtml = r.crossRefs?.length
+    ? `<div class="pocket-refs">${r.crossRefs.map((x) => `<div class="pocket-ref-row"><strong>${escapeHtml(x.era)}</strong><span>${fmtText(x.text)}</span></div>`).join('')}</div>`
+    : '';
+  out.innerHTML = `
+    <p class="pocket-headline">${fmtText(r.headline)}</p>
+    <p class="pocket-detail">${fmtText(r.detail)}</p>
+    ${refsHtml}
+    <p class="pocket-basis">${escapeHtml(r.basis)}</p>
+    <p class="pocket-foot">${fmtText(r.footnote)}</p>
+  `;
+  const presets = $('pocket-presets');
+  if (presets) {
+    for (const b of presets.querySelectorAll('.pocket-pill')) {
+      b.setAttribute('aria-pressed', String(Number(b.dataset.amount) === Math.round(pocketAmount)));
+    }
+  }
+}
+function ensurePocketUI() {
+  if (pocketInit) return;
+  const presets = $('pocket-presets');
+  const input = $('pocket-amount');
+  if (!presets || !input) return;
+  pocketInit = true;
+  presets.innerHTML = POCKET_PRESETS.map(
+    (p) => `<button type="button" class="pocket-pill" data-amount="${p.amount}" aria-pressed="${p.amount === pocketAmount}" title="${escapeHtml(p.hint)}">${fmtText(p.label)}</button>`
+  ).join('');
+  presets.addEventListener('click', (e) => {
+    const b = e.target.closest('.pocket-pill');
+    if (!b) return;
+    pocketAmount = Number(b.dataset.amount) || 500;
+    input.value = String(pocketAmount);
+    haptic(4);
+    renderPocket();
+  });
+  input.addEventListener('input', () => {
+    const v = parseFloat(input.value);
+    if (Number.isFinite(v) && v >= 1) {
+      pocketAmount = Math.min(100000000, v);
+      renderPocket();
+    }
+  });
 }
 
 // ---------- detail ----------
@@ -778,6 +841,7 @@ const STORY_TITLES = { era: 'The era', significance: 'Why it matters', howToRead
 const STRIKE_LABEL = { 'struck-rough': 'Hand-struck', plain: 'Plain edge', milled: 'Milled', 'security-edge': 'Security' };
 
 function openDetail(opts = {}) {
+  cancelEraSound();
   const d = current;
   S.detailFrom = opts.from || 'home';
   const detailUrl = buildUrl(d.id, 'detail');
@@ -796,6 +860,10 @@ function openDetail(opts = {}) {
     ['What it bought', g.bought],
   ].filter(([, v]) => v);
   $('d-glance').innerHTML = rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${fmtText(v)}</dd></div>`).join('');
+  ensurePocketUI();
+  const pocketEl = $('d-pocket');
+  if (pocketEl) pocketEl.open = false;
+  renderPocket(d);
   const dyk = a.didYouKnow || '';
   $('d-dyk').hidden = !dyk;
   $('d-dyk-text').innerHTML = fmtText(dyk);
@@ -1049,6 +1117,22 @@ $('detail-scroll').addEventListener('scroll', () => { S.scrollPx = $('detail-scr
 // ---------- gallery ----------
 let galleryAt = 0;
 let home = null; // the coin in the hand when the gallery opened
+function updateGalleryLedger() {
+  const ledgerEl = $('gallery-ledger');
+  if (ledgerEl) ledgerEl.textContent = formatLedgerWhisper(stats);
+  const engEl = $('gallery-engraving');
+  if (engEl) {
+    const hall = getEdgeHall();
+    const latest = hall.find((x) => x.engraving);
+    if (latest) {
+      engEl.textContent = `Latest edge engraving: “${latest.engraving}”`;
+      engEl.hidden = false;
+    } else {
+      engEl.hidden = true;
+    }
+  }
+}
+
 function buildGallery() {
   $('gallery-grid').innerHTML = COINS.map((c, i) => {
     const got = collected.has(c.id);
@@ -1061,9 +1145,11 @@ function buildGallery() {
     </button>`;
   }).join('');
   $('gallery-count').textContent = `${collected.size} of 21 collected`;
+  updateGalleryLedger();
 }
 function openGallery() {
   if (S.mode !== 'rest' || S.detailBlend > 0.05) return;
+  cancelEraSound();
   history.pushState({ v: 'gallery' }, '', buildUrl(current?.id));
   home = { def: current, face: S.face, edge: S.edge };
   buildGallery();
@@ -1317,6 +1403,7 @@ async function boot() {
   const deepDef = normCoin ? byId(normCoin) : null;
   const startDef = deepDef || COINS.find((c) => c.start) || COINS[COINS.length - 1];
   const deepView = params.get('view') === 'detail';
+  const deepGallery = params.get('view') === 'gallery';
   const [first] = await Promise.all([buildCoin(startDef), loadHand()]);
   attachCoin(first.group, first.ghosts, startDef);
   collected.add(startDef.id);
@@ -1336,11 +1423,23 @@ async function boot() {
     S.detailBlend = 1;
     openDetail({ replace: true });
     prepareNext();
+  } else if (deepGallery) {
+    openGallery();
+    prepareNext();
   } else {
     setTimeout(() => { showCaption(); showHint(); }, 420);
     prepareNext();
   }
 }
+
+const indexSheet = mountIndexSheet({
+  active: 'toss',
+  canOpen: () => S.mode === 'rest',
+  onOpen: () => cancelEraSound(),
+  onOpenGallery: () => openGallery(),
+});
+window.addEventListener('pagehide', () => sound.stopEra(0.05));
+
 boot();
 
 // debug hooks for automated visual checks
@@ -1359,7 +1458,7 @@ async function showCoin(id, mode = 'rest', face = 0) {
   prepareNext();
 }
 window.__tot = {
-  S, COINS, toss, openDetail, showCoin, openGallery, prepareNext, setDetailFace, layout,
+  S, COINS, toss, openDetail, showCoin, openGallery, prepareNext, setDetailFace, layout, indexSheet,
   setManual(v) { manualLoop = !!v; lastT = 0; },
   stepFrame(dt = 1 / 30) { tick(dt); },
   get current() { return current; },

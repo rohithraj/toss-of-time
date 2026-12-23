@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { assetUrl } from './paths.js';
 
 /*
  * A physically-based 3D coin built from a polar outline (the real, irregular
@@ -79,7 +80,7 @@ function makeEdgeNormal(kind) {
   return t;
 }
 const edgeNormals = {};
-function edgeNormal(kind) {
+export function edgeNormal(kind) {
   if (!edgeNormals[kind]) edgeNormals[kind] = makeEdgeNormal(kind);
   return edgeNormals[kind];
 }
@@ -87,7 +88,7 @@ function edgeNormal(kind) {
 /**
  * Build the coin geometry: two faces (polar grids) + a bevelled side wall.
  */
-function buildGeometry(outline, { thickness, struck, seed = 1 }) {
+export function buildGeometry(outline, { thickness, struck, seed = 1 }) {
   const R = 0.5;
   const NS = 256;          // angular segments
   const NR = 48;           // radial rings per face
@@ -198,10 +199,10 @@ function buildGeometry(outline, { thickness, struck, seed = 1 }) {
   return { obv: face(1, false), rev: face(-1, true), wall: wall() };
 }
 
-const EDGE_ROUGH = { gold: 0.32, silver: 0.36, copper: 0.5, bronze: 0.5, billon: 0.42, brass: 0.42, nickel: 0.3, steel: 0.28, lead: 0.6 };
+export const EDGE_ROUGH = { gold: 0.32, silver: 0.36, copper: 0.5, bronze: 0.5, billon: 0.42, brass: 0.42, nickel: 0.3, steel: 0.28, lead: 0.6 };
 
 export async function createCoin(def, renderer) {
-  const base = `${import.meta.env.BASE_URL}coins/${def.asset}/`;
+  const base = assetUrl(`coins/${def.asset}/`);
   const aniso = renderer.capabilities.getMaxAnisotropy();
   const key = def.asset;
   let assets = cache.get(key);

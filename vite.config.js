@@ -1,4 +1,8 @@
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
 
 const PROD_CSP =
   "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self'; media-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none';";
@@ -22,6 +26,11 @@ export default defineConfig({
   build: {
     chunkSizeWarningLimit: 700,
     rolldownOptions: {
+      input: {
+        main: resolve(__dirname, 'index.html'),
+        bet: resolve(__dirname, 'bet/index.html'),
+        mint: resolve(__dirname, 'mint/index.html'),
+      },
       output: {
         codeSplitting: {
           groups: [

@@ -26,14 +26,23 @@ with sync_playwright() as p:
     pg.wait_for_timeout(1200)
     # hide UI overlays so we capture only the sculpted marble hand + resting coin on transparent/parchment
     pg.evaluate("""() => {
-      document.querySelectorAll('header, nav, .epigraph, .caption, .hint, .toast, .dock-label').forEach(e => e.style.display = 'none');
+      document.querySelectorAll('header, nav, .epigraph, .caption, .hint, .toast, .dock-label, .loader, .gallery, .detail, .index-sheet').forEach(e => e.style.display = 'none');
+      document.body.style.transition = 'none';
       document.body.style.background = 'transparent';
+      document.body.style.backgroundColor = 'transparent';
+      document.body.style.backgroundImage = 'none';
       document.documentElement.style.background = 'transparent';
+      document.documentElement.style.backgroundColor = 'transparent';
+      document.documentElement.style.backgroundImage = 'none';
+      const st = document.getElementById('stage');
+      if (st) st.style.background = 'transparent';
     }""")
     pg.wait_for_timeout(300)
     hand_png = pg.screenshot(omit_background=True)
     b.close()
 
+hand_im = Image.open(io.BytesIO(hand_png)).convert("RGBA")
+print("hand top-left RGBA:", hand_im.getpixel((10, 10)))
 hand_b64 = base64.b64encode(hand_png).decode()
 
 def b64_img(rel):
@@ -202,6 +211,103 @@ im = Image.open(io.BytesIO(png_bytes)).convert("RGB")
 im.save(os.path.join(PUB, "og-image.jpg"), "JPEG", quality=88, optimize=True, progressive=True)
 print("og-image.jpg:", os.path.getsize(os.path.join(PUB, "og-image.jpg")) // 1024, "KB")
 
+def render_variant_og(out_name, eyebrow_deva, eyebrow_text, title_html, sub_text, pill_text, main_coin, side_coins):
+    c_main = side_coins[0]
+    html = f"""<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face {{ font-family: 'CG'; src: url('/node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-normal.woff2') format('woff2'); font-weight: 400; }}
+  @font-face {{ font-family: 'CG'; src: url('/node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-500-normal.woff2') format('woff2'); font-weight: 500; }}
+  @font-face {{ font-family: 'CG'; src: url('/node_modules/@fontsource/cormorant-garamond/files/cormorant-garamond-latin-400-italic.woff2') format('woff2'); font-weight: 400; font-style: italic; }}
+  @font-face {{ font-family: 'In'; src: url('/node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2') format('woff2'); font-weight: 500; }}
+  @font-face {{ font-family: 'Dv'; src: url('/node_modules/@fontsource/tiro-devanagari-hindi/files/tiro-devanagari-hindi-devanagari-400-normal.woff2') format('woff2'); }}
+  * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+  body {{
+    width: 1200px; height: 630px; overflow: hidden; position: relative;
+    background:
+      radial-gradient(62% 85% at 72% 45%, rgba(255, 250, 236, 0.95), rgba(241, 238, 232, 0) 70%),
+      radial-gradient(50% 60% at 24% 30%, rgba(255, 255, 255, 0.72), rgba(241, 238, 232, 0) 75%),
+      linear-gradient(135deg, #F5F2EC 0%, #ECE6DA 100%);
+    color: #1D1B18;
+    font-family: 'In', sans-serif;
+  }}
+  .frame {{ position: absolute; inset: 22px; border: 1px solid rgba(168, 128, 48, 0.24); border-radius: 18px; pointer-events: none; }}
+  .left {{ position: absolute; left: 74px; top: 96px; width: 570px; z-index: 4; }}
+  .eyebrow {{ display: flex; align-items: baseline; gap: 14px; font-size: 13px; font-weight: 500; letter-spacing: 0.26em; text-transform: uppercase; color: #9A7428; }}
+  .deva {{ font-family: 'Dv', serif; font-size: 22px; letter-spacing: 0; color: #5E5548; }}
+  h1 {{ margin-top: 22px; font-family: 'CG', serif; font-weight: 400; font-size: 84px; line-height: 0.96; letter-spacing: -0.015em; color: #1D1B18; }}
+  .sub {{ margin-top: 24px; font-family: 'CG', serif; font-style: italic; font-size: 30px; line-height: 1.32; color: #4E4A43; max-width: 520px; }}
+  .pill {{ margin-top: 38px; display: inline-flex; align-items: center; gap: 12px; padding: 13px 24px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.74); border: 1px solid rgba(168, 128, 48, 0.45); box-shadow: 0 12px 28px -16px rgba(80, 55, 10, 0.35); font-size: 12px; font-weight: 500; letter-spacing: 0.24em; text-transform: uppercase; color: #1D1B18; }}
+  .dot {{ width: 8px; height: 8px; border-radius: 50%; background: #C9A45C; }}
+  .right {{ position: absolute; right: 0; top: 0; width: 600px; height: 630px; overflow: hidden; }}
+  .arc {{ position: absolute; inset: 0; z-index: 1; }}
+  .hand {{ position: absolute; right: 8px; bottom: -16px; width: 505px; z-index: 3; filter: drop-shadow(0 18px 28px rgba(45, 35, 20, 0.10)); }}
+  .coin {{ position: absolute; z-index: 2; object-fit: contain; filter: drop-shadow(0 18px 22px rgba(55, 38, 10, 0.24)) drop-shadow(0 2px 4px rgba(0, 0, 0, 0.14)); }}
+  .c-main {{ width: 204px; height: 204px; left: 196px; top: 72px; z-index: 4; }}
+  .c-l {{ width: 132px; height: 132px; left: 48px; top: 176px; opacity: 0.94; }}
+  .c-r {{ width: 126px; height: 126px; left: 416px; top: 158px; opacity: 0.94; }}
+  .glint {{ position: absolute; left: 364px; top: 82px; width: 72px; height: 72px; z-index: 5; background: radial-gradient(circle, rgba(255,252,235,1) 0%, rgba(235,195,105,0.65) 18%, rgba(235,195,105,0) 65%); }}
+</style>
+</head>
+<body>
+  <div class="frame"></div>
+  <div class="left">
+    <div class="eyebrow"><span class="deva">{eyebrow_deva}</span><span>{eyebrow_text}</span></div>
+    <h1>{title_html}</h1>
+    <p class="sub">{sub_text}</p>
+    <div class="pill"><span class="dot"></span><span>{pill_text}</span></div>
+  </div>
+  <div class="right">
+    <svg class="arc" viewBox="0 0 600 630">
+      <circle cx="298" cy="176" r="134" fill="none" stroke="#B8913F" stroke-width="1.2" stroke-dasharray="2 7" opacity="0.45" />
+    </svg>
+    <img class="coin c-l" src="{c_main}" />
+    <img class="coin c-main" src="{main_coin}" />
+    <img class="coin c-r" src="{side_coins[1]}" />
+    <div class="glint"></div>
+    <img class="hand" src="data:image/png;base64,{hand_b64}" />
+  </div>
+</body>
+</html>"""
+    p_tmp = os.path.join(ROOT, "tools", f"_og_{out_name}.html")
+    with open(p_tmp, "w") as f:
+        f.write(html)
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        pg = b.new_page(viewport={"width": 1200, "height": 630}, device_scale_factor=1)
+        pg.goto(f"http://localhost:5173/tools/_og_{out_name}.html", wait_until="networkidle")
+        pg.wait_for_timeout(600)
+        b_png = pg.screenshot()
+        b.close()
+    os.remove(p_tmp)
+    out_p = os.path.join(PUB, out_name)
+    Image.open(io.BytesIO(b_png)).convert("RGB").save(out_p, "JPEG", quality=88, optimize=True, progressive=True)
+    print(f"{out_name}:", os.path.getsize(out_p) // 1024, "KB")
+
+render_variant_og(
+    "og-bet.jpg",
+    "निर्णय",
+    "Settle a Bet · 21 Centuries",
+    "Let History<br/>Decide",
+    "Enter two choices, flick a coin into a random century, and share the Royal Decree.",
+    "Toss to decide · Share the decree",
+    c17,
+    [c16, c11],
+)
+
+render_variant_og(
+    "og-mint.jpg",
+    "टकसाल",
+    "The Royal Mint · Toss of Time",
+    "Strike Your<br/>Own Coin",
+    "Emboss your name in Kushan gold, Sultanate silver, or Mysore copper — then toss it.",
+    "Strike · Toss · Share",
+    c04,
+    [c01, c11],
+)
+
 # 3. Favicons & App Icons (using real golden Jahangir Leo Mohur / clean gold coin vector)
 favicon_svg = """<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
   <defs>
@@ -267,7 +373,11 @@ with open(os.path.join(PUB, "robots.txt"), "w") as f:
     f.write(f"User-agent: *\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
 
 coins = json.load(open(os.path.join(ROOT, "src", "data", "coins.json")))
-urls = [f"  <url><loc>{SITE}/</loc><priority>1.0</priority></url>"]
+urls = [
+    f"  <url><loc>{SITE}/</loc><priority>1.0</priority></url>",
+    f"  <url><loc>{SITE}/bet/</loc><priority>0.9</priority></url>",
+    f"  <url><loc>{SITE}/mint/</loc><priority>0.9</priority></url>",
+]
 for c in coins:
     urls.append(f"  <url><loc>{SITE}/?coin={c['id']}&amp;view=detail</loc><priority>0.8</priority></url>")
 sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "\n".join(urls) + "\n</urlset>\n"

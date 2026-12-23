@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en" data-root="../">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <meta name="theme-color" content="#F0E9DA" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+    <meta name="apple-mobile-web-app-title" content="The Royal Mint — Toss of Time" />
+
+    <title>The Royal Mint — Strike Your Own Coin | Toss of Time</title>
+    <meta name="description" content="Emboss your name in Kushan gold, Sultanate silver, or Mysore copper — then toss your custom coin and share it with a friend." />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="https://rohithraj.github.io/toss-of-time/mint/" />
+
+    <!-- Open Graph / WhatsApp / Social -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Toss of Time" />
+    <meta property="og:locale" content="en_IN" />
+    <meta property="og:url" content="https://rohithraj.github.io/toss-of-time/mint/" />
+    <meta property="og:title" content="The Royal Mint — Strike Your Own Coin" />
+    <meta property="og:description" content="Emboss your name in Kushan gold, Sultanate silver, or Mysore copper — then toss your coin and share it." />
+    <meta property="og:image" content="https://rohithraj.github.io/toss-of-time/og-mint.jpg" />
+    <meta property="og:image:secure_url" content="https://rohithraj.github.io/toss-of-time/og-mint.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A marble hand ready to toss a custom-struck coin in Kushan gold." />
+
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="The Royal Mint — Strike Your Own Coin" />
+    <meta name="twitter:description" content="Emboss your name in Kushan gold, Sultanate silver, or Mysore copper — then toss your coin and share it." />
+    <meta name="twitter:image" content="https://rohithraj.github.io/toss-of-time/og-mint.jpg" />
+
+    <!-- Icons -->
+    <link rel="icon" type="image/svg+xml" href="../favicon.svg" />
+    <link rel="icon" type="image/png" sizes="32x32" href="../favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="../favicon-16x16.png" />
+    <link rel="shortcut icon" href="../favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="../apple-touch-icon.png" />
+    <link rel="manifest" href="../site.webmanifest" />
+
+    <link rel="preload" href="../models/hand.glb" as="fetch" crossorigin="anonymous" />
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "The Royal Mint — Toss of Time",
+        "url": "https://rohithraj.github.io/toss-of-time/mint/",
+        "image": "https://rohithraj.github.io/toss-of-time/og-mint.jpg",
+        "description": "Emboss your name and motto onto a custom coin in historical Indian metals, toss it, and share a link anyone can flip.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "inLanguage": "en",
+        "isAccessibleForFree": true
+      }
+    </script>
+  </head>
+  <body class="subpage mint-page">
+    <canvas id="stage" aria-label="A marble hand holding your custom struck coin"></canvas>
+
+    <header class="top" id="top">
+      <h1 class="wordmark-wrap">
+        <button class="wordmark" id="wordmark" type="button" aria-haspopup="dialog" aria-expanded="false" aria-label="Toss of Time — open index">
+          <span>Toss of Time</span>
+          <i class="wm-rule" aria-hidden="true"></i>
+        </button>
+      </h1>
+      <button class="icon-btn mini" id="mute-btn" aria-label="Mute sound" aria-pressed="false">
+        <span class="btn-disc">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+            <path class="spk" d="M4 9.5h3.2L12 5.6v12.8l-4.8-3.9H4z" fill="currentColor" />
+            <path class="wave" d="M15.2 9.2a4 4 0 0 1 0 5.6M17.6 6.8a7.4 7.4 0 0 1 0 10.4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+            <path class="cross" d="M15.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" />
+          </svg>
+        </span>
+      </button>
+    </header>
+
+    <p class="sub-eyebrow" id="mint-eyebrow">The Royal Mint · Strike Your Coin</p>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <div class="mint-panel" id="mint-panel" role="group" aria-label="Customise your coin">
+      <div class="mint-inputs">
+        <div class="mint-field">
+          <label for="mint-name">Inscription</label>
+          <input id="mint-name" type="text" maxlength="18" placeholder="Your name" value="SOVEREIGN" autocomplete="off" />
+        </div>
+        <div class="mint-field">
+          <label for="mint-motto">Motto / Year</label>
+          <input id="mint-motto" type="text" maxlength="22" placeholder="MMXXVI" value="MMXXVI" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="mint-row">
+        <div class="mint-metals" id="mint-metals" role="group" aria-label="Metal"></div>
+        <span class="mint-metal-label" id="mint-metal-label">Kushan Gold</span>
+      </div>
+
+      <div class="mint-row-emblem">
+        <div class="mint-emblems" id="mint-emblems" role="group" aria-label="Emblem"></div>
+        <div class="edge-toggle" id="mint-edge" role="group" aria-label="Strike style">
+          <button type="button" data-edge="struck" aria-pressed="true">Struck</button>
+          <button type="button" data-edge="milled" aria-pressed="false">Milled</button>
+        </div>
+      </div>
+
+      <div class="mint-actions">
+        <button class="share-btn mint-primary" id="mint-toss-btn" type="button">Toss Your Coin</button>
+        <button class="share-btn" id="mint-share-btn" type="button">Share Coin</button>
+      </div>
+    </div>
+
+    <div class="mint-caption" id="mint-caption" aria-live="polite">
+      <p class="mc-eyebrow" id="mc-eyebrow"></p>
+      <h2 class="mc-title" id="mc-title"></h2>
+      <p class="mc-sub" id="mc-sub"></p>
+      <p class="mc-prompt" id="mc-prompt"><span class="chev" aria-hidden="true"></span><span id="mc-prompt-text">Flick up to toss</span></p>
+      <div class="mc-actions">
+        <button class="share-btn" id="mint-edit-btn" type="button">Strike New</button>
+        <button class="share-btn" id="mint-cap-share" type="button">Share Coin</button>
+      </div>
+    </div>
+
+    <div class="mint-inspect-bar" id="mint-inspect-bar" aria-hidden="true">
+      <div class="face-toggle" id="mint-face-toggle" role="group" aria-label="Coin face">
+        <button type="button" data-face="0" aria-pressed="true">Obverse</button>
+        <button type="button" data-face="1" aria-pressed="false">Reverse</button>
+      </div>
+      <p class="inspect-note">Swipe or tap coin to turn</p>
+    </div>
+
+    <button class="icon-btn mini mint-inspect-close" id="mint-inspect-close" type="button" aria-label="Close close-up">
+      <span class="btn-disc"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" /></svg></span>
+    </button>
+
+    <div class="loader" id="loader">
+      <div class="loader-inner">
+        <p class="loader-title">Toss of Time</p>
+        <span></span>
+      </div>
+    </div>
+
+    <script type="module" src="/src/mint.js"></script>
+  </body>
+</html>
