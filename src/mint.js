@@ -1,6 +1,6 @@
 import { createTossStage } from './stage.js';
 import { makeGhosts, coinTextures } from './coin.js';
-import { METALS, EMBLEMS, normalizeMintOpts, createCustomCoin } from './customCoin.js';
+import { METALS, EMBLEMS, normalizeMintOpts, createCustomCoin, renderMintedCoinShareBlob } from './customCoin.js';
 import { sound, haptic } from './audio.js';
 import { mountIndexSheet } from './indexSheet.js';
 import './style.css';
@@ -14,14 +14,14 @@ const forceEdge = params.get('edge') === '1';
 const stage = createTossStage($('stage'), { lowQ, swapFx: 'none' });
 
 let opts = normalizeMintOpts({
-  name: params.get('n') || 'SOVEREIGN',
-  motto: params.get('s') || 'MMXXVI',
+  name: params.get('n') || '',
+  motto: params.get('s') || '',
   metal: params.get('m') || 'gold',
   emblem: params.get('e') || 'lion',
   edge: params.get('k') || 'struck',
 });
 
-let stageMode = params.has('n'); // shared link opens straight onto the clean hand stage
+let stageMode = params.has('n') || params.has('s') || params.has('m') || params.has('e'); // shared link opens straight onto the clean hand stage
 let tossCount = 0;
 let rebuildTimer = 0;
 
@@ -42,8 +42,8 @@ $('toast').addEventListener('click', () => $('toast').classList.remove('show'));
 
 function shareUrl() {
   const u = new URL(location.origin + location.pathname);
-  u.searchParams.set('n', opts.name);
-  u.searchParams.set('s', opts.motto);
+  if (opts.name) u.searchParams.set('n', opts.name);
+  if (opts.motto) u.searchParams.set('s', opts.motto);
   u.searchParams.set('m', opts.metal);
   u.searchParams.set('e', opts.emblem);
   u.searchParams.set('k', opts.edge);
@@ -54,8 +54,9 @@ function syncCaption(resultLabel = '') {
   const metal = METALS[opts.metal];
   const strikeWord = opts.edge === 'milled' ? 'Milled edge' : 'Hand-struck';
   $('mc-eyebrow').textContent = `${metal.label} · ${strikeWord}${resultLabel ? ` · ${resultLabel}` : ''}`;
-  $('mc-title').textContent = opts.name;
+  $('mc-title').textContent = opts.name || 'Your Coin';
   $('mc-sub').textContent = opts.motto;
+  $('mc-sub').hidden = !opts.motto;
   $('mc-prompt-text').textContent = tossCount > 0 ? 'Tap coin to inspect both sides' : 'Flick up to toss';
 }
 
@@ -158,23 +159,54 @@ async function handleShare() {
   const url = shareUrl();
   history.replaceState(null, '', new URL(url).pathname + new URL(url).search);
   haptic(5);
-  if (navigator.share) {
+
+  const shareText = opts.name
+    ? `This is my rule, my kingdom, and my coin. Bow to the realm of ${opts.name} — toss it or strike your own:\n${url}`
+    : `This is my rule, my kingdom, and my coin. Toss it or strike your own:\n${url}`;
+  const shareTitle = opts.name
+    ? `${opts.name} — My Rule, My Kingdom, My Coin`
+    : 'My Rule, My Kingdom, My Coin — The Royal Mint';
+  const fileSlug = (opts.name || 'royal-mint').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'royal-mint';
+  const fileName = `toss-of-time-${fileSlug}.png`;
+
+  const blob = await renderMintedCoinShareBlob(opts);
+  if (blob) {
+    const file = new File([blob], fileName, { type: 'image/png' });
+    if (navigator.share && navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({
+          files: [file],
+          title: shareTitle,
+          text: shareText,
+          url,
+        });
+        return;
+      } catch (err) {
+        if (err?.name === 'AbortError') return;
+      }
+    }
+    const dlUrl = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = dlUrl;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(dlUrl), 4000);
+  } else if (navigator.share) {
     try {
-      await navigator.share({
-        title: `${opts.name} — Struck at The Royal Mint`,
-        text: `I struck a custom ${METALS[opts.metal].label} coin inscribed “${opts.name}”. Open it to toss it.`,
-        url,
-      });
+      await navigator.share({ title: shareTitle, text: shareText, url });
       return;
     } catch (err) {
       if (err?.name === 'AbortError') return;
     }
   }
+
   try {
-    await navigator.clipboard.writeText(url);
-    toast('<b>Link copied.</b> Anyone who opens it can toss your coin.', 3200);
+    await navigator.clipboard.writeText(shareText);
+    toast('<b>Coin image saved &amp; proclamation copied.</b> Share it with your subjects.', 3600);
   } catch {
-    toast(`<b>Share link:</b> ${url}`, 4500);
+    toast(`<b>Coin image saved.</b> Share: ${url}`, 4500);
   }
 }
 
@@ -189,11 +221,11 @@ $('mint-emblems').innerHTML = EMBLEMS.map((e) => `
 
 // ---------- event wiring ----------
 $('mint-name').addEventListener('input', (e) => {
-  opts = normalizeMintOpts({ ...opts, name: e.target.value || 'SOVEREIGN' });
+  opts = normalizeMintOpts({ ...opts, name: e.target.value });
   scheduleRebuild();
 });
 $('mint-motto').addEventListener('input', (e) => {
-  opts = normalizeMintOpts({ ...opts, motto: e.target.value || 'MMXXVI' });
+  opts = normalizeMintOpts({ ...opts, motto: e.target.value });
   scheduleRebuild();
 });
 $('mint-metals').addEventListener('click', (e) => {
@@ -306,6 +338,7 @@ window.__mint = {
   collapseAndToss: () => tossCustom(1),
   openInspect,
   setInspectFace: (f) => { stage.setInspectFace(f); syncFaceToggle(f); },
+  renderShareBlob: () => renderMintedCoinShareBlob(opts),
   setManual(v) { stage.setManual(v); },
   stepFrame(dt) { stage.stepFrame(dt); },
 };

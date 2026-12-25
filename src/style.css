@@ -112,6 +112,13 @@ button { font: inherit; color: inherit; }
 .icon-btn:active .btn-disc { transform: scale(0.9); }
 @media (hover: hover) { .icon-btn:hover { color: var(--ink); } .icon-btn:hover .btn-disc { background: rgba(255, 255, 255, 0.88); } }
 #mute-btn { position: absolute; right: 6px; top: calc(var(--safe-t) + 8px); }
+body.subpage #mute-btn { left: 6px; right: auto; }
+.sub-close {
+  position: absolute;
+  right: 6px;
+  top: calc(var(--safe-t) + 8px);
+  text-decoration: none;
+}
 #mute-btn .cross { display: none; }
 #mute-btn[aria-pressed='true'] .wave { display: none; }
 #mute-btn[aria-pressed='true'] .cross { display: block; }
