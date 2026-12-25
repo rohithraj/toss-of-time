@@ -78,13 +78,6 @@ button { font: inherit; color: inherit; }
   line-height: 1.15;
   padding-left: 0.28em;
 }
-.corner-l {
-  position: absolute;
-  left: 6px;
-  top: calc(var(--safe-t) + 8px);
-  display: flex;
-  gap: 2px;
-}
 /* 44x44 accessible mobile hit target with a sleek 34x34 glass disc inside */
 .icon-btn {
   pointer-events: auto;
@@ -122,36 +115,14 @@ body.subpage #mute-btn { left: 6px; right: auto; }
 #mute-btn .cross { display: none; }
 #mute-btn[aria-pressed='true'] .wave { display: none; }
 #mute-btn[aria-pressed='true'] .cross { display: block; }
-#shuffle-btn[aria-pressed='true'] { color: var(--gold); }
-#shuffle-btn[aria-pressed='true'] .btn-disc {
-  box-shadow: 0 0 0 0.85px rgba(168, 128, 48, 0.6), 0 6px 18px -10px rgba(120, 90, 20, 0.4);
-}
-
-/* the tiny gold coin that opens the collection */
-.gold-coin {
-  width: 15px; height: 15px;
-  border-radius: 50%;
-  background:
-    radial-gradient(circle at 34% 30%, #FFF4CF 0 12%, transparent 34%),
-    radial-gradient(circle at 50% 50%, #E2C277 0 46%, #B8913F 64%, #8C6A25 100%);
-  box-shadow: inset 0 0 0 1.4px rgba(255, 235, 180, 0.55), inset 0 -1px 1.5px rgba(80, 50, 0, 0.35), 0 1px 2px rgba(80, 55, 10, 0.3);
-  position: relative;
-}
-.gold-coin::after {
-  content: '';
-  position: absolute;
-  inset: 3.6px;
-  border-radius: 50%;
-  border: 0.75px solid rgba(110, 78, 18, 0.45);
-}
 
 /* ---------- the century dock ---------- */
 .dock {
   --d: 12px;
   position: fixed;
   left: 0; right: 0;
-  top: calc(var(--safe-t) + 88px);
-  height: 42px;
+  top: calc(var(--safe-t) + 86px);
+  height: 62px;
   z-index: 5;
   touch-action: none;
   cursor: pointer;
@@ -169,7 +140,11 @@ body.subpage #mute-btn { left: 6px; right: auto; }
   filter: grayscale(1) contrast(0.9);
   pointer-events: none;
 }
-.dock.active .d-item { transition: transform 0.12s linear, opacity 0.3s var(--ease), filter 0.3s var(--ease); }
+.dock.active .d-item {
+  transition: transform 0.12s linear, opacity 0.22s var(--ease), filter 0.22s var(--ease);
+  opacity: 0.42;
+  filter: grayscale(0.65);
+}
 .d-item img { width: 100%; height: 100%; display: block; filter: drop-shadow(0 0.5px 0.6px rgba(0, 0, 0, 0.25)); }
 .d-item.seen { opacity: 0.92; filter: none; }
 .d-item.now { opacity: 1; filter: none; }
@@ -182,25 +157,80 @@ body.subpage #mute-btn { left: 6px; right: auto; }
   border-radius: 50%;
   background: var(--ink);
 }
-.dock.active .d-item { opacity: 1; filter: none; }
-.dock.active .d-item:not(.seen):not(.hover) { opacity: 0.55; filter: grayscale(0.7); }
+.dock.active .d-item.hover {
+  opacity: 1;
+  filter: none;
+  z-index: 50 !important;
+}
+.dock.active .d-item.hover img {
+  filter: drop-shadow(0 4px 8px rgba(90, 62, 12, 0.36));
+}
+.dock.active .d-item.hover::before {
+  content: '';
+  position: absolute;
+  inset: -1.2px;
+  border-radius: 50%;
+  border: 0.45px solid rgba(168, 128, 48, 0.92);
+  box-shadow: 0 0 0 0.7px rgba(255, 252, 244, 0.88);
+  pointer-events: none;
+}
 .dock-label {
+  --dx: 0px;
   position: fixed;
   left: 50%;
-  top: calc(var(--safe-t) + 144px);
-  margin-left: -110px;
-  width: 220px;
-  text-align: center;
-  z-index: 5;
-  font-family: var(--serif);
-  font-size: 15.5px;
-  color: var(--ink);
+  top: calc(var(--safe-t) + 164px);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(296px, calc(100vw - 28px));
+  padding: 8px 14px 8px 9px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.86);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: 0 0 0 0.75px rgba(168, 128, 48, 0.52), 0 14px 32px -18px rgba(60, 40, 0, 0.34);
+  z-index: 6;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.25s var(--ease);
+  transform: translate(calc(-50% + var(--dx)), 6px);
+  transition: opacity 0.22s var(--ease), transform 0.22s var(--ease);
+}
+.dock-label.show {
+  opacity: 1;
+  transform: translate(calc(-50% + var(--dx)), 0);
+}
+.dl-coin {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 6px rgba(60, 40, 0, 0.22));
+}
+.dl-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  text-align: left;
+  gap: 2px;
+}
+.dl-cent {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--gold);
   white-space: nowrap;
 }
-.dock-label.show { opacity: 1; }
+.dl-title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 16.5px;
+  line-height: 1.15;
+  color: var(--ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 
 /* ---------- delicate pre-toss epigraph in upper space ---------- */
 .epigraph {
@@ -844,7 +874,9 @@ body.in-flight .wordmark,
 body.in-detail .wordmark,
 body.in-gallery .wordmark,
 body.in-index .wordmark { pointer-events: none; }
-body.in-gallery .corner-l, body.in-gallery #mute-btn { opacity: 0; pointer-events: none; }
+body.in-gallery #mute-btn { opacity: 0; pointer-events: none; }
+body.dock-scrubbing .epigraph,
+body.dock-scrubbing .caption { opacity: 0.14 !important; transition: opacity 0.25s var(--ease); }
 
 /* ---------- interactive wordmark (opens Art-Book Index) ---------- */
 .wordmark-wrap {

@@ -155,17 +155,22 @@ function syncFaceToggle(face) {
   }
 }
 
-async function handleShare() {
-  const url = shareUrl();
-  history.replaceState(null, '', new URL(url).pathname + new URL(url).search);
-  haptic(5);
-
-  const shareText = opts.name
-    ? `This is my rule, my kingdom, and my coin. Bow to the realm of ${opts.name} — toss it or strike your own:\n${url}`
-    : `This is my rule, my kingdom, and my coin. Toss it or strike your own:\n${url}`;
+function getMintSharePayload() {
+  const mintUrl = `${location.origin}${location.pathname}`;
+  const proclamation = opts.name
+    ? `This is my rule, my kingdom, and my coin. Bow to the realm of ${opts.name} — strike your own at The Royal Mint:`
+    : 'This is my rule, my kingdom, and my coin. Strike your own at The Royal Mint:';
+  const shareCaption = `${proclamation}\n${mintUrl}`;
   const shareTitle = opts.name
     ? `${opts.name} — My Rule, My Kingdom, My Coin`
     : 'My Rule, My Kingdom, My Coin — The Royal Mint';
+  return { mintUrl, proclamation, shareCaption, shareTitle };
+}
+
+async function handleShare() {
+  const { mintUrl, proclamation, shareCaption, shareTitle } = getMintSharePayload();
+  haptic(5);
+
   const fileSlug = (opts.name || 'royal-mint').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'royal-mint';
   const fileName = `toss-of-time-${fileSlug}.png`;
 
@@ -174,11 +179,11 @@ async function handleShare() {
     const file = new File([blob], fileName, { type: 'image/png' });
     if (navigator.share && navigator.canShare?.({ files: [file] })) {
       try {
+        // Do NOT pass `url` alongside `text` containing `mintUrl`: Android/WhatsApp appends `url`, duplicating the link.
         await navigator.share({
           files: [file],
           title: shareTitle,
-          text: shareText,
-          url,
+          text: shareCaption,
         });
         return;
       } catch (err) {
@@ -195,7 +200,7 @@ async function handleShare() {
     setTimeout(() => URL.revokeObjectURL(dlUrl), 4000);
   } else if (navigator.share) {
     try {
-      await navigator.share({ title: shareTitle, text: shareText, url });
+      await navigator.share({ title: shareTitle, text: proclamation, url: mintUrl });
       return;
     } catch (err) {
       if (err?.name === 'AbortError') return;
@@ -203,10 +208,10 @@ async function handleShare() {
   }
 
   try {
-    await navigator.clipboard.writeText(shareText);
+    await navigator.clipboard.writeText(shareCaption);
     toast('<b>Coin image saved &amp; proclamation copied.</b> Share it with your subjects.', 3600);
   } catch {
-    toast(`<b>Coin image saved.</b> Share: ${url}`, 4500);
+    toast(`<b>Coin image saved.</b> Share: ${mintUrl}`, 4500);
   }
 }
 
@@ -339,6 +344,7 @@ window.__mint = {
   openInspect,
   setInspectFace: (f) => { stage.setInspectFace(f); syncFaceToggle(f); },
   renderShareBlob: () => renderMintedCoinShareBlob(opts),
+  getSharePayload: getMintSharePayload,
   setManual(v) { stage.setManual(v); },
   stepFrame(dt) { stage.stepFrame(dt); },
 };

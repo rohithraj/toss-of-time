@@ -38,7 +38,7 @@ const validIds = new Set(COINS.map((c) => c.id));
 const stats = loadStats();
 const rawSeen = store.get('tot-seen', []);
 const collected = new Set(Array.isArray(rawSeen) ? rawSeen.filter((id) => validIds.has(id)) : []);
-let shuffle = !!store.get('tot-shuffle', false);
+let shuffle = params.get('shuffle') === '1';
 
 // ---------- renderer / scene (adaptive for all phones & browsers) ----------
 const lowMem = (navigator.deviceMemory || 8) <= 2 || (navigator.hardwareConcurrency || 8) <= 2;
@@ -1203,7 +1203,6 @@ $('gallery-grid').addEventListener('click', async (e) => {
   openDetail({ from: 'gallery' });
 });
 $('gallery-close').addEventListener('click', () => history.back());
-$('gallery-btn').addEventListener('click', (e) => { e.stopPropagation(); openGallery(); });
 
 // ---------- history: the back gesture closes views instead of leaving ----------
 window.addEventListener('popstate', (e) => {
@@ -1251,7 +1250,7 @@ function layoutDock(px) {
     if (px == null) return 1;
     const cx = i * pitch + base / 2 - rest / 2;
     const d = (cx - px) / pitch;
-    return 1 + 1.4 * Math.exp(-(d * d) / 3.2);
+    return 1 + 2.5 * Math.exp(-(d * d) / 4.2);
   });
   const widths = scales.map((s) => base * s);
   const total = widths.reduce((a, b) => a + b, 0) + gap * (n - 1);
@@ -1261,11 +1260,15 @@ function layoutDock(px) {
     const f = THREE.MathUtils.clamp((px + rest / 2) / rest, 0, 1);
     x = px - f * total;
   }
+  const centers = [];
   dockItems.forEach((el, i) => {
-    el.style.transform = `translateX(${(x + widths[i] / 2).toFixed(2)}px) scale(${scales[i].toFixed(3)})`;
+    const center = x + widths[i] / 2;
+    centers.push(center);
+    el.style.transform = `translateX(${center.toFixed(2)}px) scale(${scales[i].toFixed(3)})`;
+    el.style.zIndex = px == null ? '' : String(Math.round(scales[i] * 10));
     x += widths[i] + gap;
   });
-  return scales;
+  return { scales, centers };
 }
 let dockDrag = null;
 function dockIndexAt(px) {
@@ -1274,19 +1277,33 @@ function dockIndexAt(px) {
   const rest = dockItems.length * pitch - DOCK_GAP;
   return THREE.MathUtils.clamp(Math.floor((px + rest / 2) / pitch), 0, dockItems.length - 1);
 }
+function applyDockScrub(px, idxOverride = null) {
+  const { centers } = layoutDock(px);
+  const i = idxOverride == null ? dockIndexAt(px) : THREE.MathUtils.clamp(idxOverride, 0, dockItems.length - 1);
+  if (!dockDrag) dockDrag = { i: -1 };
+  const label = $('dock-label');
+  if (i !== dockDrag.i) {
+    dockDrag.i = i;
+    haptic(4);
+    const c = COINS[i];
+    label.innerHTML = `
+      <img class="dl-coin" src="${BASE}thumbs/${c.id}_obv.webp" alt="" />
+      <span class="dl-meta">
+        <span class="dl-cent">${escapeHtml(centuryLabel(c))}</span>
+        <strong class="dl-title">${escapeHtml(c.title)}</strong>
+      </span>
+    `;
+    for (const [j, el] of dockItems.entries()) el.classList.toggle('hover', j === i);
+  }
+  const halfW = Math.min(label.offsetWidth || 240, window.innerWidth - 28) / 2;
+  const maxShift = Math.max(0, window.innerWidth / 2 - 14 - halfW);
+  const shift = THREE.MathUtils.clamp(centers[i] ?? px, -maxShift, maxShift);
+  label.style.setProperty('--dx', `${shift.toFixed(1)}px`);
+}
 function dockMove(e) {
   const r = $('dock').getBoundingClientRect();
   const px = e.clientX - (r.left + r.width / 2);
-  layoutDock(px);
-  const i = dockIndexAt(px);
-  if (i !== dockDrag.i) {
-    dockDrag.i = i;
-    haptic(3);
-    const c = COINS[i];
-    $('dock-label').textContent = `${centuryLabel(c)} · ${c.title}`;
-    for (const [j, el] of dockItems.entries()) el.classList.toggle('hover', j === i);
-  }
-  $('dock-label').style.transform = `translateX(${THREE.MathUtils.clamp(px, -window.innerWidth / 2 + 90, window.innerWidth / 2 - 90)}px)`;
+  applyDockScrub(px);
 }
 $('dock').addEventListener('pointerdown', (e) => {
   if (S.mode !== 'rest') return;
@@ -1295,6 +1312,7 @@ $('dock').addEventListener('pointerdown', (e) => {
   $('dock').setPointerCapture(e.pointerId);
   $('dock').classList.add('active');
   $('dock-label').classList.add('show');
+  document.body.classList.add('dock-scrubbing');
   dockMove(e);
 });
 $('dock').addEventListener('pointermove', (e) => { if (dockDrag) dockMove(e); });
@@ -1304,6 +1322,7 @@ const dockEnd = (commit) => {
   dockDrag = null;
   $('dock').classList.remove('active');
   $('dock-label').classList.remove('show');
+  document.body.classList.remove('dock-scrubbing');
   for (const el of dockItems) el.classList.remove('hover');
   layoutDock(null);
   if (commit && i >= 0 && COINS[i] !== current && S.mode === 'rest') {
@@ -1316,22 +1335,21 @@ const dockEnd = (commit) => {
 $('dock').addEventListener('pointerup', () => dockEnd(true));
 $('dock').addEventListener('pointercancel', () => dockEnd(false));
 
-// ---------- shuffle + mute ----------
-function syncShuffle() {
-  $('shuffle-btn').setAttribute('aria-pressed', String(shuffle));
-  $('shuffle-btn').setAttribute('aria-label', shuffle ? 'Shuffle on: random centuries' : 'Shuffle off: travelling back in time');
+function scrubDock(index) {
+  if (!dockItems.length) buildDock();
+  const i = THREE.MathUtils.clamp(Math.round(index), 0, dockItems.length - 1);
+  const base = parseFloat($('dock').style.getPropertyValue('--d')) || 12;
+  const pitch = base + DOCK_GAP;
+  const rest = dockItems.length * pitch - DOCK_GAP;
+  const px = i * pitch + base / 2 - rest / 2;
+  dockDrag = { i: -1 };
+  $('dock').classList.add('active');
+  $('dock-label').classList.add('show');
+  document.body.classList.add('dock-scrubbing');
+  applyDockScrub(px, i);
 }
-$('shuffle-btn').addEventListener('click', (e) => {
-  e.stopPropagation();
-  shuffle = !shuffle;
-  shuffleBag = [];
-  store.set('tot-shuffle', shuffle);
-  syncShuffle();
-  haptic(5);
-  toast(shuffle ? '<b>Shuffle on.</b> Each toss lands in a random century.' : '<b>Shuffle off.</b> Each toss travels one century back in time.', 2600);
-  if (S.mode === 'rest') prepareNext();
-});
-syncShuffle();
+
+// ---------- mute ----------
 
 $('mute-btn').addEventListener('click', (e) => {
   e.stopPropagation();
@@ -1459,6 +1477,8 @@ async function showCoin(id, mode = 'rest', face = 0) {
 }
 window.__tot = {
   S, COINS, toss, openDetail, showCoin, openGallery, prepareNext, setDetailFace, layout, indexSheet,
+  scrubDock,
+  endDock: (commit = false) => dockEnd(commit),
   setManual(v) { manualLoop = !!v; lastT = 0; },
   stepFrame(dt = 1 / 30) { tick(dt); },
   get current() { return current; },

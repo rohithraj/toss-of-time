@@ -1096,7 +1096,7 @@ export async function renderMintedCoinShareBlob(rawOpts) {
 
   ctx.fillStyle = '#7A756C';
   ctx.font = '400 24px "Cormorant Garamond", Georgia, serif';
-  ctx.fillText('Toss mine or strike your own', W / 2, 1196);
+  ctx.fillText('Strike your own coin at The Royal Mint', W / 2, 1196);
 
   ctx.fillStyle = '#9A7428';
   ctx.font = '500 18px "Inter", system-ui, sans-serif';
